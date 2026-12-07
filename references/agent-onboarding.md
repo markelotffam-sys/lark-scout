@@ -21,10 +21,11 @@ If the environment is unknown, use `SKILL.md` as a prompt first. Tell the user t
 ## Minimal install runbook
 
 1. Clone or download the repo.
-2. Run:
+2. Claude Code `/scout` only: run:
    ```bash
    bash scripts/agent-bootstrap.sh
    ```
+   For a Claude Code skill (`/lark-scout`), use `bash scripts/install-skill.sh` instead.
 3. If `lark-cli` is missing, tell the user:
    ```bash
    npx @larksuite/cli@latest install

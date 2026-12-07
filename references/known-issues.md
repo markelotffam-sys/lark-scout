@@ -2,38 +2,21 @@
 
 This file records usage-derived issues without including any real chat, person, or credential data.
 
-## Review follow-up (2026-12-07)
-## Neon review follow-up (2026-12-07)
-## GPT second review follow-up (2026-12-07)
+## Review follow-up — 736d61b (2026-12-07)
 
-A follow-up review of `a3bb516` found 2 P2 items. This repository now addresses them:
+First external review: 1 P1 + 9 P2. Addressed: untrusted-content rule, approval `--instance-code`, typed metadata, version baseline, page-limit, user-run auth, preflight exit code, skill install without nesting, README trigger split, unique backups.
 
-- Read-only allowlist vs raw API: `lark-cli api` is now disabled entirely; typed `drive metas batch_query` is the only metadata path. This removes the “Risk: write exception” contradiction.
-- Backup failure propagation: `backup_file` now checks `mktemp` and `cp`; if either fails, it returns non-zero and the caller refuses to overwrite the target.
-- The preflight comment now says it only runs read-only `auth status` / `whoami`, not login/init.
+## Review follow-up — 736d61b (second external, 2026-12-07)
 
+Second external review: 1 P0 + 4 P1 + 5 P2 + 2 P3. Addressed: shell-injection and untrusted-content rules, raw API disabled, member shortcut/fallback, preflight exit code, HTML escaping/CSP, allowlist sheets/diagnostics, page budget, install edge cases, doc consistency, template order, `data.chats`, HOME guards.
 
-A second external review found 1 P0, 4 P1, 5 P2, and 2 P3 items. This repository now addresses them:
+## Review follow-up — a3bb516 (2026-12-07)
 
-- P0: shell-injection and indirect-prompt-injection rules; external values validated (`oc_`/`ou_`/`om_`, Feishu domains) and safely quoted.
-- P1: `lark-cli api` is disabled; typed metadata uses `drive metas batch_query`. Member list prefers `im +chat-members-list`, raw fallback uses `--params`. Preflight propagates failures; HTML output escapes data and sets CSP.
-- P2: sheets/diagnostics added to the allowlist; message examples use a 100-page budget; install scripts reject empty/self/symlink targets, use unique backups, and delegate legacy logic; README/INSTALL/AGENTS trigger names aligned; `commands/scout.md` drift fixed; template order aligned with report-format.
-- P3: `data.chats` added to envelope notes; HOME guards added; default report path `reports/`; local HTML report patterns gitignored.
+Follow-up review: 2 P2. Addressed: raw API disabled entirely; `backup_file` checks `mktemp`/`cp` and refuses overwrite on failure; preflight comment corrected.
 
+## Review follow-up — 429a025 (2026-12-07)
 
-An external review of commit `736d61b` found 1 P1 and 9 P2 items. This repository now addresses them:
-
-- P1: untrusted-content instruction isolation in `SKILL.md`, `commands/scout.md`, `AGENTS.md`, and `references/responsible-use.md`.
-- Approval example uses `--instance-code`.
-- Metadata example uses typed `lark-cli drive metas batch_query` (Risk: read).
-- Version baseline documented (`1.0.100`, with feature minimums).
-- Pagination examples include explicit `--page-limit`; budget/truncation semantics documented.
-- Auth guidance is user-run only; agents stop when not authenticated.
-- `scripts/preflight.sh` propagates auth/core-command failures via exit code.
-- Skill install uses `scripts/install-skill.sh` and copies directory contents, avoiding nested `references/references`.
-- README skill path documents `/lark-scout` and separates it from `/scout`.
-- Backup names use `mktemp`; identical installs are skipped.
-- `.gitignore` covers `*.bak`, `*.bak.*`, `*.log`, and `config.json`.
+Latest review: 4 P1 + 6 P2 + 4 P3. Addressed: backup failure propagation; `install-skill.sh` rejects directory and per-file symlinks; shell validation uses anchored ID/token regexes, Feishu domain allowlist, leading-`-` rejection, and single-quoted examples; raw API remains disabled; unauthenticated MCP fallback unified; self-copy checks use `pwd -P`; YAML `argument-hint` quoted; preflight parses `whoami` identity/tokenStatus and checks more commands; HTML CSP adds `base-uri`/`form-action` and drops the `textContent` claim; doc drift fixed; known-issues reordered; HOME checks moved after `--help`; skill install/uninstall documented; `--install-lark-cli` uses `npx -y` and continues on failure; blanket `--yes` ban.
 
 ## 1. Command drift between the prompt and `lark-cli`
 
@@ -53,7 +36,7 @@ An external review of commit `736d61b` found 1 P1 and 9 P2 items. This repositor
 |---|---|
 | `im chats search` | `im +chat-search` |
 | `im messages list` | `im +chat-messages-list` |
-| `im chat-members list` | `im chat.members get` or `im +chat-members-list` |
+| `im chat-members list` | `im +chat-members-list` (fallback: `im chat.members get`) |
 | `contact users search` | `contact +search-user` |
 | `contact users get` | `contact +get-user` |
 | `doc documents get` | `docs +fetch --doc` |
@@ -116,8 +99,8 @@ Do not promise these. If the user needs them, point to HR / People systems with 
 `docs +fetch` does not accept a sheet URL. Route spreadsheets to the sheets domain:
 
 ```bash
-lark-cli sheets +cells-get --spreadsheet-token <token> --sheet-id <id> --range A1:H10
-lark-cli sheets +cells-search --spreadsheet-token <token> --sheet-name "<name>" --find "<term>"
+lark-cli sheets +cells-get --spreadsheet-token '<token>' --sheet-id '<id>' --range 'A1:H10'
+lark-cli sheets +cells-search --spreadsheet-token '<token>' --sheet-name '<name>' --find '<term>'
 ```
 
 ## 7. Document owner lookup

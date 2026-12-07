@@ -18,9 +18,9 @@ Do not print tokens or full scope strings in reports.
 
 | Need | Command |
 |---|---|
-| Search by name | `lark-cli im +chat-search --query "<name>" --format json` |
-| Chat info | `lark-cli im chats get --chat-id <chat_id> --format json` |
-| Member list (preferred) | `lark-cli im +chat-members-list --chat-id <chat_id> --page-all --page-limit 10 --format json` |
+| Search by name | `lark-cli im +chat-search --query '<name>' --format json` |
+| Chat info | `lark-cli im chats get --chat-id '<chat_id>' --format json` |
+| Member list (preferred) | `lark-cli im +chat-members-list --chat-id '<chat_id>' --page-all --page-limit 10 --format json` |
 | Member list (raw fallback) | `lark-cli im chat.members get --params '{"chat_id":"<chat_id>","member_id_type":"open_id","page_size":100}' --format json` |
 
 Notes:
@@ -28,17 +28,17 @@ Notes:
 - `chat_type: private` means an internal private group; do not confuse it with a P2P chat.
 - Member list may include bots; separate humans from bots in the report.
 - `user_count` in chat info may differ from the fetched member list if access is restricted.
-- `im chats get --chat-id` is verified on 1.0.96; if your build rejects the typed flag, use `--params '{"chat_id":"<chat_id>"}'`.
+- `im chats get --chat-id` was verified on 1.0.96 and is the baseline 1.0.100 typed form; if your build rejects it, use `--params '{"chat_id":"<chat_id>"}'`.
 
 ## 2. Messages
 
 | Need | Command |
 |---|---|
-| Chat history | `lark-cli im +chat-messages-list --chat-id <chat_id> --start <ISO8601> --end <ISO8601> --order desc --page-all --page-limit 100 --page-size 50 --format json` |
-| Search across chats | `lark-cli im +messages-search --query "<keyword>" --start <ISO8601> --end <ISO8601> --page-all --page-limit 100 --format json` |
-| Search by sender | `lark-cli im +messages-search --sender <open_id> --start <ISO8601> --end <ISO8601> --page-all --page-limit 100 --format json` |
-| Fetch known message IDs | `lark-cli im +messages-mget --message-ids <om_id,...> --format json` |
-| Search by @mention | `lark-cli im +messages-search --at-chatter-ids <open_id> --start <ISO8601> --end <ISO8601> --page-all --page-limit 100 --format json` |
+| Chat history | `lark-cli im +chat-messages-list --chat-id '<chat_id>' --start '<ISO8601>' --end '<ISO8601>' --order desc --page-all --page-limit 100 --page-size 50 --format json` |
+| Search across chats | `lark-cli im +messages-search --query '<keyword>' --start '<ISO8601>' --end '<ISO8601>' --page-all --page-limit 100 --format json` |
+| Search by sender | `lark-cli im +messages-search --sender '<open_id>' --start '<ISO8601>' --end '<ISO8601>' --page-all --page-limit 100 --format json` |
+| Fetch known message IDs | `lark-cli im +messages-mget --message-ids '<om_id,...>' --format json` |
+| Search by @mention | `lark-cli im +messages-search --at-chatter-ids '<open_id>' --start '<ISO8601>' --end '<ISO8601>' --page-all --page-limit 100 --format json` |
 
 Notes:
 
@@ -51,10 +51,10 @@ Notes:
 
 | Need | Command |
 |---|---|
-| Search by name | `lark-cli contact +search-user --query "<name>" --exclude-external-users --format json` |
-| Search multiple names | `lark-cli contact +search-user --queries "<name1>,<name2>" --format json` |
-| Resolve known IDs | `lark-cli contact +search-user --user-ids "<open_id>" --format json` |
-| User detail | `lark-cli contact +get-user --user-id <open_id> --format json` |
+| Search by name | `lark-cli contact +search-user --query '<name>' --exclude-external-users --format json` |
+| Search multiple names | `lark-cli contact +search-user --queries '<name1>,<name2>' --format json` |
+| Resolve known IDs | `lark-cli contact +search-user --user-ids '<open_id>' --format json` |
+| User detail | `lark-cli contact +get-user --user-id '<open_id>' --format json` |
 
 Notes:
 
@@ -67,11 +67,11 @@ Notes:
 
 | Need | Command |
 |---|---|
-| Search docs / wiki / sheets | `lark-cli docs +search --query "<keyword>" --page-size 20 --format json` |
-| Fetch document | `lark-cli docs +fetch --doc "<url_or_token>" --doc-format markdown --scope full` |
-| Outline only | `lark-cli docs +fetch --doc "<url_or_token>" --doc-format markdown --scope outline` |
-| Keyword context | `lark-cli docs +fetch --doc "<url_or_token>" --doc-format markdown --scope keyword --keyword "<term>" --context-before 2 --context-after 3` |
-| Inspect URL | `lark-cli drive +inspect --url "<url>" --format json` |
+| Search docs / wiki / sheets | `lark-cli docs +search --query '<keyword>' --page-size 20 --format json` |
+| Fetch document | `lark-cli docs +fetch --doc '<url_or_token>' --doc-format markdown --scope full` |
+| Outline only | `lark-cli docs +fetch --doc '<url_or_token>' --doc-format markdown --scope outline` |
+| Keyword context | `lark-cli docs +fetch --doc '<url_or_token>' --doc-format markdown --scope keyword --keyword '<term>' --context-before 2 --context-after 3` |
+| Inspect URL | `lark-cli drive +inspect --url '<url>' --format json` |
 | Document metadata | `lark-cli drive metas batch_query --data '{"request_docs":[{"doc_token":"<token>","doc_type":"docx"}],"with_url":true}' --format json` |
 
 Notes:
@@ -85,7 +85,7 @@ Notes:
 
 ```bash
 lark-cli calendar +agenda
-lark-cli approval instances get --instance-code <instance_code>
+lark-cli approval instances get --instance-code '<instance_code>'
 ```
 
 Only include these when the user explicitly asks or when the scouting question requires scheduling/approval context.

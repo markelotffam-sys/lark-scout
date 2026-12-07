@@ -84,10 +84,26 @@ A GitHub URL gives another machine the files. It does not:
 
 That is why the bootstrap step exists.
 
+## Install as a skill
+
+```bash
+bash scripts/install-skill.sh
+```
+
+Trigger: `/lark-scout`. This installs `SKILL.md` plus `references/` and `templates/`.
+
 ## Uninstall
+
+Command:
 
 ```bash
 rm ~/.claude/commands/scout.md
+```
+
+Skill:
+
+```bash
+rm -rf ~/.claude/skills/lark-scout
 ```
 
 If you want to restore the previous command, use the `.bak.*` file created by the bootstrap script.

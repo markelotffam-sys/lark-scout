@@ -4,14 +4,12 @@ set -euo pipefail
 # Lark Scout bootstrap for a local Claude Code command.
 # Safe by default: no auth, no credential reads, no Feishu writes.
 
-if [ -z "${HOME:-}" ]; then
-  echo "HOME is not set; cannot resolve the default command directory" >&2
-  exit 1
-fi
-
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT_REAL="$(cd "$ROOT" && pwd -P)"
+ROOT_COMMANDS_REAL="$(cd "$ROOT/commands" && pwd -P)"
 SOURCE="$ROOT/commands/scout.md"
-COMMAND_DIR="${CLAUDE_COMMAND_DIR:-$HOME/.claude/commands}"
+COMMAND_DIR="${CLAUDE_COMMAND_DIR:-}"
+COMMAND_DIR_SET=0
 INSTALL_LARK=0
 INSTALL_COMMAND=1
 
@@ -37,7 +35,7 @@ Usage: bash scripts/agent-bootstrap.sh [options]
 Options:
   --command-dir <dir>   Target command directory (default: ~/.claude/commands)
   --no-command          Do not install the /scout command
-  --install-lark-cli    Run `npx @larksuite/cli@latest install` if missing (opt-in)
+  --install-lark-cli    Run `npx -y @larksuite/cli@latest install` if missing (opt-in)
   -h, --help            Show this help
 
 This script does not authenticate, read credential files, or write to Feishu.
@@ -47,11 +45,17 @@ EOF
 while [ $# -gt 0 ]; do
   case "$1" in
     --command-dir)
-      COMMAND_DIR="${2:?missing value for --command-dir}"
+      if [ $# -lt 2 ]; then
+        echo "--command-dir requires a value" >&2
+        exit 2
+      fi
+      COMMAND_DIR="$2"
+      COMMAND_DIR_SET=1
       shift 2
       ;;
     --command-dir=*)
       COMMAND_DIR="${1#*=}"
+      COMMAND_DIR_SET=1
       shift
       ;;
     --no-command)
@@ -74,10 +78,18 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-if [ -z "$COMMAND_DIR" ]; then
-  echo "--command-dir must not be empty" >&2
-  exit 2
+if [ "$INSTALL_COMMAND" -eq 1 ] && [ -z "$COMMAND_DIR" ]; then
+  if [ "$COMMAND_DIR_SET" -eq 1 ]; then
+    echo "--command-dir must not be empty" >&2
+    exit 2
+  fi
+  if [ -z "${HOME:-}" ]; then
+    echo "HOME is not set; pass --command-dir explicitly" >&2
+    exit 1
+  fi
+  COMMAND_DIR="$HOME/.claude/commands"
 fi
+
 case "$COMMAND_DIR" in
   -*) echo "--command-dir must not start with '-'" >&2; exit 2 ;;
 esac
@@ -93,7 +105,7 @@ echo "repo: $ROOT"
 LARK_CLI=""
 if command -v lark-cli >/dev/null 2>&1; then
   LARK_CLI="lark-cli"
-elif [ -x "$HOME/.npm-global/bin/lark-cli" ]; then
+elif [ -n "${HOME:-}" ] && [ -x "$HOME/.npm-global/bin/lark-cli" ]; then
   LARK_CLI="$HOME/.npm-global/bin/lark-cli"
 fi
 
@@ -108,20 +120,23 @@ fi
 
 if [ -z "$LARK_CLI" ]; then
   echo "lark-cli: not found"
-  echo "  install: npx @larksuite/cli@latest install"
+  echo "  install: npx -y @larksuite/cli@latest install"
   if [ "$INSTALL_LARK" -eq 1 ]; then
     if command -v npx >/dev/null 2>&1; then
       echo "  running install (opt-in)..."
-      npx @larksuite/cli@latest install
-      if command -v lark-cli >/dev/null 2>&1; then
-        LARK_CLI="lark-cli"
-      elif [ -x "$HOME/.npm-global/bin/lark-cli" ]; then
-        LARK_CLI="$HOME/.npm-global/bin/lark-cli"
-      fi
-      if [ -n "$LARK_CLI" ] && VERSION="$("$LARK_CLI" --version 2>/dev/null)"; then
-        echo "lark-cli: $VERSION"
+      if npx -y @larksuite/cli@latest install; then
+        if command -v lark-cli >/dev/null 2>&1; then
+          LARK_CLI="lark-cli"
+        elif [ -n "${HOME:-}" ] && [ -x "$HOME/.npm-global/bin/lark-cli" ]; then
+          LARK_CLI="$HOME/.npm-global/bin/lark-cli"
+        fi
+        if [ -n "$LARK_CLI" ] && VERSION="$("$LARK_CLI" --version 2>/dev/null)"; then
+          echo "lark-cli: $VERSION"
+        else
+          echo "lark-cli: install finished but binary not detected; check PATH"
+        fi
       else
-        echo "lark-cli: install finished but binary not detected; check PATH"
+        echo "  install failed; continuing with command install"
       fi
     else
       echo "  npx not found; skip install and continue with command install"
@@ -132,9 +147,10 @@ fi
 # 2. Install /scout command
 if [ "$INSTALL_COMMAND" -eq 1 ]; then
   mkdir -p "$COMMAND_DIR"
+  COMMAND_DIR_REAL="$(cd "$COMMAND_DIR" && pwd -P)"
   TARGET="$COMMAND_DIR/scout.md"
 
-  if [ "$(cd "$COMMAND_DIR" && pwd)" = "$ROOT/commands" ]; then
+  if [ "$COMMAND_DIR_REAL" = "$ROOT_COMMANDS_REAL" ]; then
     echo "refuse to install into the repository's own commands/ directory" >&2
     exit 2
   fi

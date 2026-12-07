@@ -144,11 +144,12 @@ If the user asks for HTML:
 
 - Produce a single self-contained file.
 - Keep the same sections as the Markdown report.
-- **Escape all Feishu-derived fields** (`&`, `<`, `>`, `"`, `'`) before inserting them into HTML. Render user content with `textContent`, not `innerHTML`.
-- **Do not generate** `<script>` tags, `on*` event attributes, `javascript:` URLs, or external resources.
+- Generate **static HTML only**; do not generate any `<script>`.
+- **Escape all Feishu-derived fields** (`&`, `<`, `>`, `"`, `'`) at generation time before inserting them into HTML. Do not insert raw HTML from scouted content.
+- **Do not generate** `<script>` tags, `on*` event attributes, `javascript:` / `data:` / `vbscript:` links, or external resources.
 - Add a strict CSP in `<head>`:
   ```html
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none';">
   ```
 - Add print-friendly CSS (A4, avoid breaking tables/cards).
 - Ship no filled sample; use the user's actual scoped data.
