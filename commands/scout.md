@@ -133,7 +133,7 @@ Useful person commands:
 
 ```bash
 lark-cli im +messages-search --sender '<open_id>' \
-  --start '<ISO8601>' --end '<ISO8601>' --page-all --page-limit 100 --format json
+  --start '<ISO8601>' --end '<ISO8601>' --page-all --page-limit 40 --page-size 50 --format json
 lark-cli contact +get-user --user-id '<open_id>' --format json
 lark-cli drive metas batch_query \
   --data '{"request_docs":[{"doc_token":"<token>","doc_type":"docx"}],"with_url":true}' --format json
@@ -194,7 +194,7 @@ If using a Feishu/Lark MCP server:
 
 ## Data handling notes
 
-- Page-size maxima observed: messages 50, docs 20, contact 30. Set `--page-limit` explicitly when using `--page-all` (100 pages × 50 ≈ 5,000 messages; members can use 10); it is a budget, not completeness. Check `has_more` / `page_token` / truncation and record the stop reason. `docs +search` uses a manual page-token loop; `contact +search-user` has no auto-pagination.
+- Page-size maxima observed: messages 50, docs 20, contact 30. Set `--page-limit` explicitly when using `--page-all`: `+chat-messages-list` can use 100 pages × 50 ≈ 5,000; `+messages-search` has a hard max of 40 pages (40 × 50 ≈ 2,000 per query); members can use 10. It is a budget, not completeness. Check `has_more` / `page_token` / truncation and record the stop reason. `docs +search` uses a manual page-token loop; `contact +search-user` has no auto-pagination.
 - Envelopes vary: `data.messages` / `data.items` / `data.results` / `data.chats`; inspect the first record.
 - Ignore the `_notice` update block.
 - `docs +search` returns a nested `page_token`; pass it back as-is.

@@ -216,9 +216,9 @@ lark-cli im +chat-messages-list --chat-id '<chat_id>' \
   --start '<ISO8601>' --end '<ISO8601>' --order desc \
   --page-all --page-limit 100 --page-size 50 --format json
 lark-cli im +messages-search --query '<keyword>' \
-  --start '<ISO8601>' --end '<ISO8601>' --page-all --page-limit 100 --format json
+  --start '<ISO8601>' --end '<ISO8601>' --page-all --page-limit 40 --page-size 50 --format json
 lark-cli im +messages-search --sender '<open_id>' \
-  --start '<ISO8601>' --end '<ISO8601>' --page-all --page-limit 100 --format json
+  --start '<ISO8601>' --end '<ISO8601>' --page-all --page-limit 40 --page-size 50 --format json
 lark-cli im +messages-mget --message-ids '<om_id,...>' --format json
 
 # People
@@ -298,7 +298,7 @@ See `references/mcp-mapping.md`.
 
 ## Data handling notes
 
-- **Page sizes**: messages 50, docs 20, contact 30 (observed maxima). Set `--page-limit` explicitly with `--page-all` (100 pages × 50 ≈ 5,000 message budget; members can use 10). It is a budget, not a completeness guarantee. Check `has_more` / `page_token` / truncation and record the stop reason. `docs +search` uses a manual page-token loop; `contact +search-user` has no auto-pagination.
+- **Page sizes**: messages 50, docs 20, contact 30 (observed maxima). Set `--page-limit` explicitly with `--page-all`: `+chat-messages-list` can use 100 pages × 50 ≈ 5,000; `+messages-search` has a hard max of 40 pages (40 × 50 ≈ 2,000 per query); members can use 10. It is a budget, not a completeness guarantee. Check `has_more` / `page_token` / truncation and record the stop reason. `docs +search` uses a manual page-token loop; `contact +search-user` has no auto-pagination.
 - **Envelopes**: `data.messages` / `data.items` / `data.results` / `data.chats`; inspect the first record.
 - **Noise**: ignore the `_notice` update block.
 - **Doc pagination**: `docs +search` returns a nested `page_token`; pass it back as-is.

@@ -8,7 +8,7 @@ First external review: 1 P1 + 9 P2. Addressed: untrusted-content rule, approval 
 
 ## Review follow-up — 736d61b (second external, 2026-12-07)
 
-Second external review: 1 P0 + 4 P1 + 5 P2 + 2 P3. Addressed: shell-injection and untrusted-content rules, raw API disabled, member shortcut/fallback, preflight exit code, HTML escaping/CSP, allowlist sheets/diagnostics, page budget, install edge cases, doc consistency, template order, `data.chats`, HOME guards.
+Second external review: 1 P0 + 4 P1 + 5 P2 + 2 P3. Addressed: shell-injection and untrusted-content rules, raw API disabled, member shortcut/fallback, preflight exit code, HTML escaping/CSP, allowlist sheets/diagnostics, page budget (`+chat-messages-list` 100; `+messages-search` max 40), install edge cases, doc consistency, template order, `data.chats`, HOME guards.
 
 ## Review follow-up — a3bb516 (2026-12-07)
 

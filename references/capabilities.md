@@ -35,10 +35,10 @@ Notes:
 | Need | Command |
 |---|---|
 | Chat history | `lark-cli im +chat-messages-list --chat-id '<chat_id>' --start '<ISO8601>' --end '<ISO8601>' --order desc --page-all --page-limit 100 --page-size 50 --format json` |
-| Search across chats | `lark-cli im +messages-search --query '<keyword>' --start '<ISO8601>' --end '<ISO8601>' --page-all --page-limit 100 --format json` |
-| Search by sender | `lark-cli im +messages-search --sender '<open_id>' --start '<ISO8601>' --end '<ISO8601>' --page-all --page-limit 100 --format json` |
+| Search across chats | `lark-cli im +messages-search --query '<keyword>' --start '<ISO8601>' --end '<ISO8601>' --page-all --page-limit 40 --page-size 50 --format json` |
+| Search by sender | `lark-cli im +messages-search --sender '<open_id>' --start '<ISO8601>' --end '<ISO8601>' --page-all --page-limit 40 --page-size 50 --format json` |
 | Fetch known message IDs | `lark-cli im +messages-mget --message-ids '<om_id,...>' --format json` |
-| Search by @mention | `lark-cli im +messages-search --at-chatter-ids '<open_id>' --start '<ISO8601>' --end '<ISO8601>' --page-all --page-limit 100 --format json` |
+| Search by @mention | `lark-cli im +messages-search --at-chatter-ids '<open_id>' --start '<ISO8601>' --end '<ISO8601>' --page-all --page-limit 40 --page-size 50 --format json` |
 
 Notes:
 
@@ -92,7 +92,7 @@ Only include these when the user explicitly asks or when the scouting question r
 
 ## 6. Pagination and limits
 
-- Use `--page-all` with an explicit `--page-limit`. It is a **budget**, not a completeness guarantee.
+- Use `--page-all` with an explicit `--page-limit`. It is a **budget**, not a completeness guarantee. `+chat-messages-list` can use 100 pages; `+messages-search` has a hard max of 40 pages — use 40, not 100.
 - Default observed caps: messages 5,000 / 100 documents / 50 people; individual page sizes are smaller (messages 50, docs 20, contact 30).
 - After pagination, check `has_more` / `page_token` / truncation flags; record actual count, time coverage, and stop reason.
 - `docs +search` paginates via `page_token` manually; `contact +search-user` has no `--page-all` — if `has_more`, narrow the query.
