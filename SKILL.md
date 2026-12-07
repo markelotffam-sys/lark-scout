@@ -31,7 +31,7 @@ lark-cli --version
 lark-cli auth status
 ```
 
-If `lark-cli` is not on PATH, check `~/.npm-global/bin/lark-cli` or ask the user how it is installed. Do not scan credential files.
+If `lark-cli` is not on PATH, check `~/.npm-global/bin/lark-cli` or ask the user how it is installed. Do not scan credential files. Do not dump MCP config files (`settings.json`, `mcp.json`, `~/.config/...`) — they may contain environment secrets. Use the runtime tool list instead.
 
 If `lark-cli` is unavailable, look for a Feishu/Lark MCP server:
 
@@ -74,6 +74,16 @@ Defaults if the user does not specify:
 - Name: `lark-cli contact +search-user --query "<name>" --exclude-external-users --format json`.
 - Multiple same-name hits: show department / email / `open_id` and ask the user to choose. Do not guess.
 - Fan-out for several names: `lark-cli contact +search-user --queries "<name1>,<name2>" --format json`.
+
+### Department (best-effort)
+
+Department is not a first-class target in most Feishu read APIs. Treat it as best-effort:
+
+- Try chat search and member hints first.
+- Use visible org maps / team-introduction docs if available.
+- Do not promise a complete roster unless the account has explicit department read access.
+- If department APIs return missing-scope errors, degrade to “groups + people visible to this account” and say so.
+- Never infer a reporting line from a single chat membership.
 
 ## Workflow — group chat
 
@@ -131,6 +141,30 @@ Defaults if the user does not specify:
 - Current role signals: titles, responsibilities, recurring topics.
 - Prior-role signals: older docs, team introductions, org maps, project roles.
 - Relationship signals: frequent collaborators, managers, cross-team interfaces.
+
+#### Prior-role playbook
+
+Use several independent signals; do not rely on a single name match.
+
+1. **Documents created by the person** (advanced; verify the filter works in your CLI version):
+   ```bash
+   lark-cli docs +search --query "" \
+     --filter '{"creator_ids":["<open_id>"]}' --format json
+   ```
+2. **Documents that mention the person**: search the name, then verify the mention's `cite` user-id or context; exclude namesakes.
+3. **Team introductions / org maps / weekly reports**: these often state a person's prior team or role. Fetch with `docs +fetch --scope keyword --keyword "<name>"`.
+4. **Visible group memberships**:
+   ```bash
+   lark-cli im +chat-search --member-ids "<open_id>" --sort update_time --format json
+   ```
+5. **Document metadata**: owner / last editor / timestamps via `drive/v1/metas/batch_query`.
+6. **Message footprint**: `im +messages-search --sender <open_id>`; remember it only covers visible chats.
+
+Label the result as one of:
+
+- exact identifier match (high confidence)
+- strong contextual match (medium)
+- name-only match (low; exclude if a namesake is plausible)
 
 ### Phase 4: analysis
 
@@ -236,6 +270,21 @@ If using a Feishu/Lark MCP server instead of `lark-cli`:
 5. Never call write tools, even if present.
 
 See `references/mcp-mapping.md`.
+
+## Common pitfalls
+
+- **PATH**: `lark-cli` may live in `~/.npm-global/bin`; export it or use the full path.
+- **Command drift**: verify with `lark-cli <domain> --help`; do not trust memorized subcommands.
+- **Flags**: `docs +fetch` uses `--doc`, not `--url`.
+- **Sheets**: `docs +fetch` rejects sheet URLs; route to `sheets +cells-get` / `+cells-search`.
+- **Owner lookup**: `drive +inspect` may not return owner; use `drive/v1/metas/batch_query`.
+- **Envelope**: `data.messages` vs `data.items` vs `data.results`; ignore `_notice`.
+- **Namesakes**: exact `open_id` or `cite` user-id beats a plain name match.
+- **Coverage**: message search only covers visible chats; zero hits is not proof of no activity.
+- **Permissions**: missing scope is a normal outcome; report it, do not retry with a broader identity.
+- **Privacy**: redact identifiers; keep reports local.
+
+See `references/known-issues.md` for details.
 
 ## Output
 

@@ -83,6 +83,24 @@ If multiple matches, show name / department / email / `open_id` and ask the user
 3. **Context**: current role signals, prior-role signals, collaborators.
 4. **Analysis**: profile summary, network position, style inference, suggested approach.
 
+Prior-role quick pass:
+
+```bash
+lark-cli docs +search --query "" \
+  --filter '{"creator_ids":["<open_id>"]}' --format json
+lark-cli im +chat-search --member-ids "<open_id>" --sort update_time --format json
+lark-cli docs +search --query "<name>" --page-size 20 --format json
+```
+
+Use exact `open_id` / cite user-id matches to exclude namesakes.
+
+## Department (best-effort)
+
+- Chat search + member hints first.
+- Visible org maps / team introductions if available.
+- Do not promise a full roster without department read access.
+- Missing scope → degrade and say so.
+
 Useful:
 
 ```bash
@@ -125,6 +143,16 @@ If using a Feishu/Lark MCP server:
 3. Use only tools whose names/descriptions indicate reads.
 4. If a capability is missing, degrade and say which phase is incomplete.
 5. Never call write tools, even if present.
+
+## Common pitfalls
+
+- `lark-cli` may be at `~/.npm-global/bin`; export PATH.
+- `docs +fetch` uses `--doc`, not `--url`.
+- Sheets are not docs: use `sheets +cells-get` / `+cells-search`.
+- `drive +inspect` may not show owner; use `drive/v1/metas/batch_query`.
+- Envelopes vary: `data.messages` / `data.items` / `data.results`; ignore `_notice`.
+- Message search only covers visible chats; zero hits is not proof.
+- Exact `open_id` or cite user-id beats a plain name match.
 
 ## Output
 

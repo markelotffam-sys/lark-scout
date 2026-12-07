@@ -27,6 +27,8 @@
 - **可降级**：没有 lark-cli 时自动探测飞书 MCP；缺少消息历史时降级为群信息 + 成员 + 文档。
 - **可解释**：结论区分“事实 / 推断 / 置信度”，不把猜测写成定论。
 - **隐私优先**：报告默认脱敏邮箱、手机号、open_id 等标识；本地报告不入库。
+- **前史回溯**：支持用“创建者过滤 + 文档提及 + 组织地图 + 群成员关系”交叉还原一个人的前团队/前职责。
+- **已知问题**：`references/known-issues.md` 记录了命令漂移、PATH、同名歧义、权限边界等踩坑点。
 
 ## 依赖
 
@@ -117,6 +119,7 @@ lark-scout/
 │   ├── capabilities.md          # lark-cli 能力映射与命令
 │   ├── mcp-mapping.md           # 对接任意飞书 MCP 的方法
 │   ├── report-format.md         # 报告与 JSON 字段说明
+│   ├── known-issues.md          # 命令漂移、PATH、同名歧义等已知问题
 │   └── responsible-use.md       # 合规与隐私边界
 ├── scripts/preflight.sh         # 本地只读依赖检查
 ├── templates/report-outline.md  # 空白报告模板（无真实数据）
