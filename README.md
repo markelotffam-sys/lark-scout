@@ -83,7 +83,7 @@ bash scripts/agent-bootstrap.sh
 
 ```bash
 git clone <this-repo> lark-scout
-bash lark-scout/scripts/install-claude-code.sh
+bash lark-scout/scripts/agent-bootstrap.sh
 ```
 
 脚本会自动备份旧的 `scout.md`，然后安装新版本；触发方式仍然是 `/scout`。

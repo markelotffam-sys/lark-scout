@@ -65,7 +65,7 @@ Do not read MCP config contents to detect tools; use the runtime tool list.
 ## Degradation
 
 - No `lark-cli`, no MCP → cannot read; stop and give install guidance.
-- `lark-cli` present but unauthenticated → cannot read; ask the user to log in.
+- `lark-cli` present but unauthenticated → if a read-only Feishu MCP is available, prefer the MCP fallback; otherwise ask the user to log in. Do not run auth commands.
 - Missing scope → skip the phase, record it under `risks_and_gaps`.
 - Missing command → check `lark-cli <domain> --help` once; adapt.
 - No message history → use chat info + members + docs; label the gap.

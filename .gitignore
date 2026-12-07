@@ -38,3 +38,5 @@ Thumbs.db
 *.bak.*
 *.log
 config.json
+*.scout.html
+*-report.html

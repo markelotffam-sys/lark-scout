@@ -40,7 +40,7 @@ It does **not** authenticate, read credentials, or write to Feishu.
 | Environment | What to install | Trigger |
 |---|---|---|
 | Claude Code | `commands/scout.md` → `~/.claude/commands/scout.md` | `/scout` |
-| Claude Code skill | `SKILL.md` → `~/.claude/skills/lark-scout/SKILL.md` | `/lark-scout` or auto |
+| Claude Code skill | `SKILL.md` + `references/` + `templates/` → `~/.claude/skills/lark-scout/` | `/lark-scout` or auto |
 | OpenCode / Crush | `SKILL.md` in the commands dir or as system prompt | tool-dependent |
 | Cursor / Windsurf | `SKILL.md` as rules / system prompt | tool-dependent |
 | ChatGPT / Claude Web | paste `SKILL.md` | prompt-based |
@@ -66,7 +66,7 @@ Expected checks:
 ```text
 ok: im +chat-search
 ok: im +chat-messages-list
-ok: im chat.members get
+ok: im +chat-members-list
 ok: contact +search-user
 ok: docs +search
 ok: docs +fetch

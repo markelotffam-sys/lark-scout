@@ -5,6 +5,11 @@ set -euo pipefail
 # This script does not read or print tokens, cookies, or credential files.
 # It does not run auth/config commands.
 
+if [ -z "${HOME:-}" ]; then
+  echo "HOME is not set; cannot resolve ~/.npm-global/bin" >&2
+  exit 1
+fi
+
 LARK_CLI="${LARK_CLI_BIN:-}"
 
 if [ -z "$LARK_CLI" ]; then
@@ -51,7 +56,7 @@ check_cmd() {
 
 check_cmd "im +chat-search" im +chat-search
 check_cmd "im +chat-messages-list" im +chat-messages-list
-check_cmd "im chat.members get" im chat.members get
+check_cmd "im +chat-members-list" im +chat-members-list
 check_cmd "contact +search-user" contact +search-user
 check_cmd "docs +search" docs +search
 check_cmd "docs +fetch" docs +fetch

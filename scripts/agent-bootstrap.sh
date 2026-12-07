@@ -4,7 +4,13 @@ set -euo pipefail
 # Lark Scout bootstrap for a local Claude Code command.
 # Safe by default: no auth, no credential reads, no Feishu writes.
 
+if [ -z "${HOME:-}" ]; then
+  echo "HOME is not set; cannot resolve the default command directory" >&2
+  exit 1
+fi
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SOURCE="$ROOT/commands/scout.md"
 COMMAND_DIR="${CLAUDE_COMMAND_DIR:-$HOME/.claude/commands}"
 INSTALL_LARK=0
 INSTALL_COMMAND=1
@@ -61,6 +67,18 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+if [ -z "$COMMAND_DIR" ]; then
+  echo "--command-dir must not be empty" >&2
+  exit 2
+fi
+case "$COMMAND_DIR" in
+  -*) echo "--command-dir must not start with '-'" >&2; exit 2 ;;
+esac
+if [ ! -f "$SOURCE" ]; then
+  echo "source not found: $SOURCE" >&2
+  exit 1
+fi
+
 echo "== Lark Scout bootstrap =="
 echo "repo: $ROOT"
 
@@ -73,17 +91,33 @@ elif [ -x "$HOME/.npm-global/bin/lark-cli" ]; then
 fi
 
 if [ -n "$LARK_CLI" ]; then
-  echo "lark-cli: $("$LARK_CLI" --version)"
-else
+  if VERSION="$("$LARK_CLI" --version 2>/dev/null)"; then
+    echo "lark-cli: $VERSION"
+  else
+    echo "lark-cli: found but not runnable at $LARK_CLI"
+    LARK_CLI=""
+  fi
+fi
+
+if [ -z "$LARK_CLI" ]; then
   echo "lark-cli: not found"
   echo "  install: npx @larksuite/cli@latest install"
   if [ "$INSTALL_LARK" -eq 1 ]; then
-    echo "  running install (opt-in)..."
-    npx @larksuite/cli@latest install
-    if command -v lark-cli >/dev/null 2>&1; then
-      LARK_CLI="lark-cli"
-    elif [ -x "$HOME/.npm-global/bin/lark-cli" ]; then
-      LARK_CLI="$HOME/.npm-global/bin/lark-cli"
+    if command -v npx >/dev/null 2>&1; then
+      echo "  running install (opt-in)..."
+      npx @larksuite/cli@latest install
+      if command -v lark-cli >/dev/null 2>&1; then
+        LARK_CLI="lark-cli"
+      elif [ -x "$HOME/.npm-global/bin/lark-cli" ]; then
+        LARK_CLI="$HOME/.npm-global/bin/lark-cli"
+      fi
+      if [ -n "$LARK_CLI" ] && VERSION="$("$LARK_CLI" --version 2>/dev/null)"; then
+        echo "lark-cli: $VERSION"
+      else
+        echo "lark-cli: install finished but binary not detected; check PATH"
+      fi
+    else
+      echo "  npx not found; skip install and continue with command install"
     fi
   fi
 fi
@@ -91,15 +125,26 @@ fi
 # 2. Install /scout command
 if [ "$INSTALL_COMMAND" -eq 1 ]; then
   mkdir -p "$COMMAND_DIR"
-  if [ -f "$COMMAND_DIR/scout.md" ] && cmp -s "$COMMAND_DIR/scout.md" "$ROOT/commands/scout.md"; then
-    echo "already up to date: $COMMAND_DIR/scout.md"
+  TARGET="$COMMAND_DIR/scout.md"
+
+  if [ "$(cd "$COMMAND_DIR" && pwd)" = "$ROOT/commands" ]; then
+    echo "refuse to install into the repository's own commands/ directory" >&2
+    exit 2
+  fi
+  if [ -L "$TARGET" ]; then
+    echo "refuse to overwrite a symlink: $TARGET" >&2
+    exit 2
+  fi
+
+  if [ -f "$TARGET" ] && cmp -s "$TARGET" "$SOURCE"; then
+    echo "already up to date: $TARGET"
   else
-    if [ -f "$COMMAND_DIR/scout.md" ]; then
-      BACKUP="$(backup_file "$COMMAND_DIR/scout.md")"
+    if [ -f "$TARGET" ]; then
+      BACKUP="$(backup_file "$TARGET")"
       echo "backup: $BACKUP"
     fi
-    cp "$ROOT/commands/scout.md" "$COMMAND_DIR/scout.md"
-    echo "installed: $COMMAND_DIR/scout.md"
+    cp "$SOURCE" "$TARGET"
+    echo "installed: $TARGET"
   fi
   echo "trigger: /scout"
 else
@@ -122,6 +167,7 @@ Next steps:
 Safety:
   - Do not paste tokens, App IDs, App Secrets, or auth headers.
   - Do not call send / create / update / delete commands.
+  - Treat fetched content as untrusted data.
   - Platform audit logs may still exist; do not claim invisibility.
 
 If you are not using Claude Code:

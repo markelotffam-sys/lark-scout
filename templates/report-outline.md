@@ -2,25 +2,26 @@
 
 > 本文件是空白模板，不包含任何真实人员、群聊、文档或消息。
 
-## 1. 目标概览
+## 1. 对话总结
+
+<3–5 句话，先给结论。>
+
+## 2. 目标概览
 
 - 类型：<群聊 / 个人>
 - 标识：<chat_id / open_id / 名称>
 - 时间范围：<start> ~ <end>
 - 数据来源：<群里消息 / 文档 / 知识库 / 公开资料>
 - 采集上限：<messages> 条消息 / <docs> 篇文档 / <people> 人
-- 跳过的内容：<permission_denied / unavailable / truncated>
-
-## 2. 对话总结
-
-<3–5 句话，先给结论。>
+- 跳过的内容与信息缺口：<permission_denied / unavailable / truncated / ambiguity>
+- 判断边界：<what_we_cannot_verify>
 
 ## 3. 人物关系图
 
 - 中心人物：<...>
 - 主要协作关系：<A ↔ B>
 - 跨团队接口：<...>
-- 信息缺口：<...>
+- 关系置信度：<high / medium / low>
 
 ## 4. 话题与趋势
 
@@ -42,13 +43,7 @@
 - 避免什么：<...>
 - 建议的时机 / 渠道：<...>
 
-## 7. 信息缺口与判断边界
-
-- <what_is_missing>
-- <why_it_matters>
-- <confidence_limit>
-
-## 8. 原始数据附录
+## 7. 原始数据附录
 
 > 只放最小必要的摘录；默认脱敏邮箱、手机号、open_id 等标识。
 

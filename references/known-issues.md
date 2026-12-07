@@ -3,6 +3,15 @@
 This file records usage-derived issues without including any real chat, person, or credential data.
 
 ## Review follow-up (2026-12-07)
+## Neon review follow-up (2026-12-07)
+
+A second external review found 1 P0, 4 P1, 5 P2, and 2 P3 items. This repository now addresses them:
+
+- P0: shell-injection and indirect-prompt-injection rules; external values validated (`oc_`/`ou_`/`om_`, Feishu domains) and safely quoted.
+- P1: `lark-cli api` endpoint whitelist; member list prefers `im +chat-members-list`, raw fallback uses `--params`; preflight propagates failures; HTML output escapes data and sets CSP.
+- P2: sheets/diagnostics added to the allowlist; message examples use a 100-page budget; install scripts reject empty/self/symlink targets, use unique backups, and delegate legacy logic; README/INSTALL/AGENTS trigger names aligned; `commands/scout.md` drift fixed; template order aligned with report-format.
+- P3: `data.chats` added to envelope notes; HOME guards added; default report path `reports/`; local HTML report patterns gitignored.
+
 
 An external review of commit `736d61b` found 1 P1 and 9 P2 items. This repository now addresses them:
 
@@ -123,6 +132,7 @@ lark-cli drive metas batch_query \
 Different commands return different envelopes:
 
 - `im +chat-messages-list` → `data.messages`
+- `im +chat-search` → `data.chats`
 - some search commands → `data.items`
 - `docs +search` → `data.results` plus a nested `page_token`
 - every response includes a `_notice` block

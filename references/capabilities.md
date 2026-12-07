@@ -20,24 +20,25 @@ Do not print tokens or full scope strings in reports.
 |---|---|
 | Search by name | `lark-cli im +chat-search --query "<name>" --format json` |
 | Chat info | `lark-cli im chats get --chat-id <chat_id> --format json` |
-| Member list | `lark-cli im chat.members get --chat-id <chat_id> --page-all --page-limit 10 --format json` |
-| Member list (shortcut) | `lark-cli im +chat-members-list --chat-id <chat_id> --page-all --page-limit 10 --format json` |
+| Member list (preferred) | `lark-cli im +chat-members-list --chat-id <chat_id> --page-all --page-limit 10 --format json` |
+| Member list (raw fallback) | `lark-cli im chat.members get --params '{"chat_id":"<chat_id>","member_id_type":"open_id","page_size":100}' --format json` |
 
 Notes:
 
 - `chat_type: private` means an internal private group; do not confuse it with a P2P chat.
 - Member list may include bots; separate humans from bots in the report.
 - `user_count` in chat info may differ from the fetched member list if access is restricted.
+- `im chats get --chat-id` is verified on 1.0.96; if your build rejects the typed flag, use `--params '{"chat_id":"<chat_id>"}'`.
 
 ## 2. Messages
 
 | Need | Command |
 |---|---|
-| Chat history | `lark-cli im +chat-messages-list --chat-id <chat_id> --start <ISO8601> --end <ISO8601> --order desc --page-all --page-limit 10 --page-size 50 --format json` |
-| Search across chats | `lark-cli im +messages-search --query "<keyword>" --start <ISO8601> --end <ISO8601> --page-all --page-limit 10 --format json` |
-| Search by sender | `lark-cli im +messages-search --sender <open_id> --start <ISO8601> --end <ISO8601> --page-all --page-limit 10 --format json` |
+| Chat history | `lark-cli im +chat-messages-list --chat-id <chat_id> --start <ISO8601> --end <ISO8601> --order desc --page-all --page-limit 100 --page-size 50 --format json` |
+| Search across chats | `lark-cli im +messages-search --query "<keyword>" --start <ISO8601> --end <ISO8601> --page-all --page-limit 100 --format json` |
+| Search by sender | `lark-cli im +messages-search --sender <open_id> --start <ISO8601> --end <ISO8601> --page-all --page-limit 100 --format json` |
 | Fetch known message IDs | `lark-cli im +messages-mget --message-ids <om_id,...> --format json` |
-| Search by @mention | `lark-cli im +messages-search --at-chatter-ids <open_id> --start <ISO8601> --end <ISO8601> --page-all --page-limit 10 --format json` |
+| Search by @mention | `lark-cli im +messages-search --at-chatter-ids <open_id> --start <ISO8601> --end <ISO8601> --page-all --page-limit 100 --format json` |
 
 Notes:
 
@@ -105,5 +106,5 @@ If a command does not exist:
 
 1. Run `lark-cli <domain> --help` to see current subcommands.
 2. Run `lark-cli schema <service.resource.method>` for parameters.
-3. Use `lark-cli api` only if no typed command exists **and** the endpoint is verified read-only. `lark-cli api` is write-risk by default; do not infer read-only from GET vs POST. Unknown endpoint -> deny.
+3. Use `lark-cli api` only if no typed command exists **and** the endpoint is verified read-only. Whitelist: `POST /open-apis/drive/v1/metas/batch_query` plus GET endpoints verified via `lark-cli schema`. Deny all other POST/PUT/PATCH/DELETE. `lark-cli api` is write-risk by default; do not infer read-only from GET vs POST. Unknown endpoint -> deny.
 4. If the capability is unavailable, degrade and report it.

@@ -144,9 +144,15 @@ If the user asks for HTML:
 
 - Produce a single self-contained file.
 - Keep the same sections as the Markdown report.
-- Do not include external fonts, scripts, images, or analytics.
+- **Escape all Feishu-derived fields** (`&`, `<`, `>`, `"`, `'`) before inserting them into HTML. Render user content with `textContent`, not `innerHTML`.
+- **Do not generate** `<script>` tags, `on*` event attributes, `javascript:` URLs, or external resources.
+- Add a strict CSP in `<head>`:
+  ```html
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;">
+  ```
 - Add print-friendly CSS (A4, avoid breaking tables/cards).
 - Ship no filled sample; use the user's actual scoped data.
+- Default local output path: `reports/` (already gitignored).
 - Store locally; do not upload to Feishu or any external service.
 
 ## Quality bar
