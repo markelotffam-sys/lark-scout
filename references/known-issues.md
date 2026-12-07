@@ -22,6 +22,10 @@ Latest review: 4 P1 + 6 P2 + 4 P3. Addressed: backup failure propagation; `insta
 
 Final GPT review: 1 P2 (messages-search page budget). Addressed: every `im +messages-search` example now uses `--page-limit 40 --page-size 50`; `im +chat-messages-list` keeps the legal 100-page budget. Pagination notes distinguish the two.
 
+## Review follow-up — 29fbe6f (2026-12-07)
+
+Final freeze review: 0 P0 / 0 P1 / 0 P2, 4 P3. Cleanup applied: removed unused `ROOT_REAL`; unknown-argument usage now goes to stderr; `--command-dir /` is rejected; `raw fallback` wording unified to `typed resource fallback`; `whoami` added to the manual preflight blocks; AGENTS URL rule now lists userinfo/control-character/dangerous-protocol rejection.
+
 ## 1. Command drift between the prompt and `lark-cli`
 
 **Symptom:** the agent tries command names that no longer exist, then spends several turns on `--help`.

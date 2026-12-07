@@ -2,7 +2,7 @@
 
 All commands below are read-only. Verify flags with `lark-cli <command> --help`; the CLI surface evolves.
 
-**Version baseline:** validated against `lark-cli` 1.0.100. Feature minimums: `+chat-members-list` >=1.0.64, `contact +search-user --queries` >=1.0.22, `--at-chatter-ids` >=1.0.20. On older versions, check `--help` and fall back to the raw read command.
+**Version baseline:** validated against `lark-cli` 1.0.100. Feature minimums: `+chat-members-list` >=1.0.64, `contact +search-user --queries` >=1.0.22, `--at-chatter-ids` >=1.0.20. On older versions, check `--help` and fall back to the typed read command.
 
 ## 0. Identity and health
 
@@ -21,7 +21,7 @@ Do not print tokens or full scope strings in reports.
 | Search by name | `lark-cli im +chat-search --query '<name>' --format json` |
 | Chat info | `lark-cli im chats get --chat-id '<chat_id>' --format json` |
 | Member list (preferred) | `lark-cli im +chat-members-list --chat-id '<chat_id>' --page-all --page-limit 10 --format json` |
-| Member list (raw fallback) | `lark-cli im chat.members get --params '{"chat_id":"<chat_id>","member_id_type":"open_id","page_size":100}' --format json` |
+| Member list (typed resource fallback) | `lark-cli im chat.members get --params '{"chat_id":"<chat_id>","member_id_type":"open_id","page_size":100}' --format json` |
 
 Notes:
 

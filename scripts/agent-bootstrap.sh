@@ -5,7 +5,6 @@ set -euo pipefail
 # Safe by default: no auth, no credential reads, no Feishu writes.
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ROOT_REAL="$(cd "$ROOT" && pwd -P)"
 ROOT_COMMANDS_REAL="$(cd "$ROOT/commands" && pwd -P)"
 SOURCE="$ROOT/commands/scout.md"
 COMMAND_DIR="${CLAUDE_COMMAND_DIR:-}"
@@ -72,7 +71,7 @@ while [ $# -gt 0 ]; do
       ;;
     *)
       echo "unknown option: $1" >&2
-      usage
+      usage >&2
       exit 2
       ;;
   esac
@@ -90,8 +89,14 @@ if [ "$INSTALL_COMMAND" -eq 1 ] && [ -z "$COMMAND_DIR" ]; then
   COMMAND_DIR="$HOME/.claude/commands"
 fi
 
+# Strip trailing slashes so path checks operate on the directory itself.
+while [ "$COMMAND_DIR" != "/" ] && [ "${COMMAND_DIR%/}" != "$COMMAND_DIR" ]; do
+  COMMAND_DIR="${COMMAND_DIR%/}"
+done
+
 case "$COMMAND_DIR" in
   -*) echo "--command-dir must not start with '-'" >&2; exit 2 ;;
+  /) echo "refuse to install into the filesystem root" >&2; exit 2 ;;
 esac
 if [ ! -f "$SOURCE" ]; then
   echo "source not found: $SOURCE" >&2

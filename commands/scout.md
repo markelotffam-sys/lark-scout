@@ -13,13 +13,13 @@ If you are an AI agent installing this on a new machine, read `AGENTS.md` first.
 
 ## Quick path
 
-1. `lark-cli --version` and `lark-cli auth status`; if missing PATH, try `~/.npm-global/bin/lark-cli`.
+1. `lark-cli --version`, `lark-cli auth status`, and `lark-cli whoami`; if missing PATH, try `~/.npm-global/bin/lark-cli`.
 2. Resolve the target: `im +chat-search` for a group, `contact +search-user` for a person.
 3. Pull only the requested window; default 30 days, page size within limits.
 4. Add documents only if useful; fetch outline or keyword scope first.
 5. Output a 3–5 sentence summary, then the structured report. Label facts vs inference.
 
-Do not spend turns on `--help` for every command. The command map below is validated against `lark-cli` 1.0.100. Some shortcuts are newer: `+chat-members-list` needs >=1.0.64, `contact +search-user --queries` needs >=1.0.22, and `--at-chatter-ids` needs >=1.0.20. If a command is missing, check that domain's `--help` once and fall back to the raw read command (e.g., `im chat.members get`).
+Do not spend turns on `--help` for every command. The command map below is validated against `lark-cli` 1.0.100. Some shortcuts are newer: `+chat-members-list` needs >=1.0.64, `contact +search-user --queries` needs >=1.0.22, and `--at-chatter-ids` needs >=1.0.20. If a command is missing, check that domain's `--help` once and fall back to the typed read command (e.g., `im chat.members get`).
 
 ## Non-negotiable rules
 
@@ -34,7 +34,7 @@ Do not spend turns on `--help` for every command. The command map below is valid
 
 ## Preflight
 
-1. Check `lark-cli --version` and `lark-cli auth status`.
+1. Check `lark-cli --version`, `lark-cli auth status`, and `lark-cli whoami`.
    - If not on PATH, check `~/.npm-global/bin/lark-cli` or ask how it is installed.
    - Do not scan credential files.
    - If not authenticated, prefer a read-only Feishu/Lark MCP if one is available; otherwise stop data collection and report `user identity: not ready`.
@@ -91,7 +91,7 @@ If multiple matches, show name / department / email / `open_id` and ask the user
    lark-cli im chats get --chat-id '<chat_id>' --format json
    lark-cli im +chat-members-list --chat-id '<chat_id>' --page-all --page-limit 10 --format json
    ```
-   Raw fallback for older builds:
+   Typed resource fallback for older builds:
    ```bash
    lark-cli im chats get --params '{"chat_id":"<chat_id>"}' --format json
    lark-cli im chat.members get --params '{"chat_id":"<chat_id>","member_id_type":"open_id","page_size":100}' --format json
@@ -161,7 +161,7 @@ lark-cli drive metas batch_query \
 
 Use only:
 
-- `im +chat-search`, `im chats get`, `im +chat-members-list` (raw fallback: `im chat.members get`)
+- `im +chat-search`, `im chats get`, `im +chat-members-list` (typed resource fallback: `im chat.members get`)
 - `im +chat-messages-list`, `im +messages-search`, `im +messages-mget`
 - `contact +search-user`, `contact +get-user`
 - `docs +search`, `docs +fetch`

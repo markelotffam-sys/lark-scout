@@ -47,6 +47,7 @@ Prefer `lark-cli`:
 ```bash
 lark-cli --version
 lark-cli auth status
+lark-cli whoami
 ```
 
 If `lark-cli` is not on PATH, check `~/.npm-global/bin/lark-cli` or ask the user how it is installed. Do not scan credential files. Do not dump MCP config files (`settings.json`, `mcp.json`, `~/.config/...`) — they may contain environment secrets. Use the runtime tool list instead.
@@ -257,7 +258,7 @@ This is version-dependent; verify with `lark-cli docs +search --help` before rel
 
 Use only commands in these families:
 
-- `im +chat-search`, `im chats get`, `im +chat-members-list` (raw fallback: `im chat.members get`)
+- `im +chat-search`, `im chats get`, `im +chat-members-list` (typed resource fallback: `im chat.members get`)
 - `im +chat-messages-list`, `im +messages-search`, `im +messages-mget`
 - `contact +search-user`, `contact +get-user`
 - `docs +search`, `docs +fetch`
@@ -311,7 +312,7 @@ See `references/mcp-mapping.md`.
 
 ## Common pitfalls
 
-- **Version baseline**: validated against `lark-cli` 1.0.100. `+chat-members-list` needs >=1.0.64, `contact +search-user --queries` >=1.0.22, `--at-chatter-ids` >=1.0.20. Older versions: check `--help` once and fall back to the raw read command.
+- **Version baseline**: validated against `lark-cli` 1.0.100. `+chat-members-list` needs >=1.0.64, `contact +search-user --queries` >=1.0.22, `--at-chatter-ids` >=1.0.20. Older versions: check `--help` once and fall back to the typed read command.
 - **PATH**: `lark-cli` may live in `~/.npm-global/bin`; export it or use the full path.
 - **Command drift**: verify with `lark-cli <domain> --help`; do not trust memorized subcommands.
 - **Flags**: `docs +fetch` uses `--doc`, not `--url`.
