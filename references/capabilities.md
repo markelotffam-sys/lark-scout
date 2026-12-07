@@ -93,6 +93,7 @@ Only include these when the user explicitly asks or when the scouting question r
 - Default caps: 5,000 messages, 100 documents, 50 people.
 - If truncated, say so in the report and record the cap under `risks_and_gaps`.
 - Add a small delay between pages if the API rate-limits you (`--page-delay` where supported).
+- `--page-all` may print `[page N] fetching...` to stderr. Keep it out of the JSON file (`> out.json`, not `2>&1`).
 
 ## 7. Schema drift
 

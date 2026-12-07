@@ -168,6 +168,7 @@ If using a Feishu/Lark MCP server:
 - Envelopes vary: `data.messages` / `data.items` / `data.results`; inspect the first record.
 - Ignore the `_notice` update block.
 - `docs +search` returns a nested `page_token`; pass it back as-is.
+- `--page-all` may print `[page N] fetching...` to stderr; don't merge stderr into the JSON file, or strip non-JSON lines before parsing.
 - `docs +fetch` rejects sheet URLs; route sheets to `sheets +cells-get` / `+cells-search`.
 - `drive +inspect` may not show owner; use `drive/v1/metas/batch_query` for owner / last editor.
 - Message search only covers visible chats; zero hits is not proof of no activity.

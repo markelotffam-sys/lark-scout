@@ -113,7 +113,17 @@ Different commands return different envelopes:
 
 **Mitigation:** inspect the first record; ignore `_notice`; normalize to a local structure before analysis.
 
-## 10. Pagination limits
+## 10. Pagination progress lines break JSON parsing
+
+`--page-all` may print a progress line such as `[page 1] fetching...` to stderr. If you write both stdout and stderr to the same file (`> out.json 2>&1`), the file is no longer valid JSON.
+
+**Mitigation:**
+
+- Keep stderr separate: `> out.json` (not `2>&1`).
+- Or strip leading non-JSON lines before `json.loads`.
+- Or use `--page-limit` and parse each page separately.
+
+## 11. Pagination limits
 
 Typical maxima observed:
 

@@ -285,6 +285,7 @@ See `references/mcp-mapping.md`.
 - **Envelopes**: `data.messages` / `data.items` / `data.results`; inspect the first record.
 - **Noise**: ignore the `_notice` update block.
 - **Doc pagination**: `docs +search` returns a nested `page_token`; pass it back as-is.
+- **Progress lines**: `--page-all` may print `[page N] fetching...` to stderr. Do not merge stderr into the JSON file; if merged, strip leading non-JSON lines before parsing.
 - **Sheets**: `docs +fetch` rejects sheet URLs; route to `sheets +cells-get` / `+cells-search`.
 - **Owner lookup**: `drive +inspect` may not show owner; use `drive/v1/metas/batch_query`.
 - **Coverage**: message search only covers visible chats; zero hits is not proof of no activity.
