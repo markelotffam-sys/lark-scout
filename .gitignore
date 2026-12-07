@@ -1,0 +1,34 @@
+# Secrets and local auth
+.env
+.env.*
+*.token
+*.secret
+auth.json
+credentials.json
+config.local.*
+
+# Local reports and downloaded resources
+reports/
+output/
+exports/
+lark-im-resources/
+*.wav
+*.mp3
+*.mp4
+*.pdf
+*.png
+*.jpg
+*.jpeg
+
+# Node / Python
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
