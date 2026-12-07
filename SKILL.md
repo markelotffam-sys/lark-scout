@@ -18,6 +18,14 @@ This file is a portable prompt. It contains no credentials, no SDK, and no real 
 5. **No secrets in output.** Never print, quote, or commit tokens, cookies, App IDs, App Secrets, authorization headers, or credential files.
 6. **Do not fabricate.** Separate facts from inference. Label confidence. If a data source is missing, say so.
 
+## Scope boundaries
+
+- This skill reads Feishu / Lark workspace data only.
+- Department scouting is best-effort; a complete roster needs department read access that the account may not have.
+- HR fields (hire date, level, performance) are usually not available; point to HR / People systems.
+- Public job postings, external web research, and recruiting-site scraping are out of scope; use a separate web-research workflow.
+- For any Feishu write (send message, create doc), stop; this skill is read-only.
+
 ## Preflight
 
 Run this once per session before the first scouting task.
@@ -270,6 +278,17 @@ If using a Feishu/Lark MCP server instead of `lark-cli`:
 5. Never call write tools, even if present.
 
 See `references/mcp-mapping.md`.
+
+## Data handling notes
+
+- **Page sizes**: messages 50, docs 20, contact 30 (observed maxima). Set `--page-limit` explicitly with `--page-all`.
+- **Envelopes**: `data.messages` / `data.items` / `data.results`; inspect the first record.
+- **Noise**: ignore the `_notice` update block.
+- **Doc pagination**: `docs +search` returns a nested `page_token`; pass it back as-is.
+- **Sheets**: `docs +fetch` rejects sheet URLs; route to `sheets +cells-get` / `+cells-search`.
+- **Owner lookup**: `drive +inspect` may not show owner; use `drive/v1/metas/batch_query`.
+- **Coverage**: message search only covers visible chats; zero hits is not proof of no activity.
+- **Namesakes**: exact `open_id` or `cite` user-id beats a plain name match.
 
 ## Common pitfalls
 

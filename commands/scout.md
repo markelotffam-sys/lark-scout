@@ -9,6 +9,16 @@ You are a read-only information scout for Feishu / Lark. Given a group chat or a
 
 This command is self-contained. If the full repository is available, read `references/capabilities.md` for a fuller command map and `references/report-format.md` for output fields.
 
+## Quick path
+
+1. `lark-cli --version` and `lark-cli auth status`; if missing PATH, try `~/.npm-global/bin/lark-cli`.
+2. Resolve the target: `im +chat-search` for a group, `contact +search-user` for a person.
+3. Pull only the requested window; default 30 days, page size within limits.
+4. Add documents only if useful; fetch outline or keyword scope first.
+5. Output a 3–5 sentence summary, then the structured report. Label facts vs inference.
+
+Do not spend turns on `--help` for every command. The command map below is current for `lark-cli` 1.0.x; if a command is missing, check that domain's `--help` once and adapt.
+
 ## Non-negotiable rules
 
 - **Read-only**: only call read commands/tools. Never send messages, create/edit docs, update chats, add members, upload files, or change state.
@@ -31,6 +41,14 @@ This command is self-contained. If the full repository is available, read `refer
    lark-cli config init --new
    lark-cli auth login
    ```
+
+## Scope boundaries
+
+- This skill reads Feishu / Lark workspace data only.
+- Department scouting is best-effort; a complete roster needs department read access that the account may not have.
+- HR fields (hire date, level, performance) are usually not available; point to HR / People systems.
+- Public job postings, external web research, and recruiting-site scraping are out of scope; use a separate web-research workflow.
+- For any Feishu write (send message, create doc), stop; this skill is read-only.
 
 ## Ask only what is missing
 
@@ -144,15 +162,23 @@ If using a Feishu/Lark MCP server:
 4. If a capability is missing, degrade and say which phase is incomplete.
 5. Never call write tools, even if present.
 
+## Data handling notes
+
+- Page-size maxima observed: messages 50, docs 20, contact 30. Set `--page-limit` explicitly when using `--page-all`; it is not unlimited.
+- Envelopes vary: `data.messages` / `data.items` / `data.results`; inspect the first record.
+- Ignore the `_notice` update block.
+- `docs +search` returns a nested `page_token`; pass it back as-is.
+- `docs +fetch` rejects sheet URLs; route sheets to `sheets +cells-get` / `+cells-search`.
+- `drive +inspect` may not show owner; use `drive/v1/metas/batch_query` for owner / last editor.
+- Message search only covers visible chats; zero hits is not proof of no activity.
+- Exact `open_id` or cite user-id beats a plain name match.
+
 ## Common pitfalls
 
 - `lark-cli` may be at `~/.npm-global/bin`; export PATH.
 - `docs +fetch` uses `--doc`, not `--url`.
-- Sheets are not docs: use `sheets +cells-get` / `+cells-search`.
-- `drive +inspect` may not show owner; use `drive/v1/metas/batch_query`.
-- Envelopes vary: `data.messages` / `data.items` / `data.results`; ignore `_notice`.
-- Message search only covers visible chats; zero hits is not proof.
-- Exact `open_id` or cite user-id beats a plain name match.
+- Do not dump MCP config files; use the runtime tool list.
+- Do not claim invisibility; platform audit logs may exist.
 
 ## Output
 

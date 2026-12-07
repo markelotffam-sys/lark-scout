@@ -61,11 +61,17 @@ export PATH="$HOME/.npm-global/bin:$PATH"
 
 ```bash
 git clone <this-repo> lark-scout
+bash lark-scout/scripts/install-claude-code.sh
+```
+
+脚本会自动备份旧的 `scout.md`，然后安装新版本；触发方式仍然是 `/scout`。
+
+也可以手动复制：
+
+```bash
 mkdir -p ~/.claude/commands
 cp lark-scout/commands/scout.md ~/.claude/commands/scout.md
 ```
-
-之后在 Claude Code 中输入 `/scout`。
 
 ### Claude Code：Skill
 
@@ -122,6 +128,7 @@ lark-scout/
 │   ├── known-issues.md          # 命令漂移、PATH、同名歧义等已知问题
 │   └── responsible-use.md       # 合规与隐私边界
 ├── scripts/preflight.sh         # 本地只读依赖检查
+├── scripts/install-claude-code.sh # 安装 /scout（自动备份旧文件）
 ├── templates/report-outline.md  # 空白报告模板（无真实数据）
 ├── LICENSE
 └── .gitignore
