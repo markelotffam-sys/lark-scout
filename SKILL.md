@@ -272,6 +272,7 @@ Do **not** call:
 - `drive +copy`, `drive +move`, `drive +delete`, `drive +import`
 - any command marked `Risk: write` or `high-risk-write`
 - any command with `--yes` that changes state
+- `lark-cli api` (disabled for this skill; use typed read commands)
 
 If a needed capability only exists as a write tool, stop and report that it is outside the read-only scope.
 
@@ -302,7 +303,7 @@ See `references/mcp-mapping.md`.
 - **Progress lines**: `--page-all` may print `[page N] fetching...` to stderr. Do not merge stderr into the JSON file; if merged, strip leading non-JSON lines before parsing.
 - **Sheets**: `docs +fetch` rejects sheet URLs; route to `sheets +cells-get` / `+cells-search`.
 - **Owner lookup**: `drive +inspect` may not show owner; use `lark-cli drive metas batch_query`.
-- **Raw API whitelist**: prefer typed read commands. `lark-cli api` is write-risk by default. Only allow `POST /open-apis/drive/v1/metas/batch_query` and GET endpoints verified read-only via `lark-cli schema`; deny all other POST/PUT/PATCH/DELETE. Do not infer read-only from GET vs POST; unknown endpoint -> deny.
+- **Raw API disabled**: do not use `lark-cli api`. It is write-risk by default and bypasses typed read/write annotations. Use typed read commands; if no typed command exists, degrade and report the gap.
 - **Coverage**: message search only covers visible chats; zero hits is not proof of no activity.
 - **Namesakes**: exact `open_id` or `cite` user-id beats a plain name match.
 

@@ -161,6 +161,7 @@ Never call:
 - `drive +copy/move/delete/import`
 - any `Risk: write` / `high-risk-write` command
 - any command with `--yes` that changes state
+- `lark-cli api` (disabled; use typed read commands)
 
 If a capability exists only as a write tool, stop and say it is outside scope.
 
@@ -183,7 +184,7 @@ If using a Feishu/Lark MCP server:
 - `--page-all` may print `[page N] fetching...` to stderr; don't merge stderr into the JSON file, or strip non-JSON lines before parsing.
 - `docs +fetch` rejects sheet URLs; route sheets to `sheets +cells-get` / `+cells-search`.
 - `drive +inspect` may not show owner; use `lark-cli drive metas batch_query` for owner / last editor.
-- Prefer typed commands. `lark-cli api` is write-risk by default. Only allow `POST /open-apis/drive/v1/metas/batch_query` and GET endpoints verified read-only via `lark-cli schema`; deny all other POST/PUT/PATCH/DELETE. Unknown endpoint -> deny.
+- Raw API disabled: do not use `lark-cli api`; it is write-risk and bypasses typed annotations. Use typed read commands; if missing, degrade and report.
 - Message search only covers visible chats; zero hits is not proof of no activity.
 - Exact `open_id` or cite user-id beats a plain name match.
 

@@ -106,5 +106,5 @@ If a command does not exist:
 
 1. Run `lark-cli <domain> --help` to see current subcommands.
 2. Run `lark-cli schema <service.resource.method>` for parameters.
-3. Use `lark-cli api` only if no typed command exists **and** the endpoint is verified read-only. Whitelist: `POST /open-apis/drive/v1/metas/batch_query` plus GET endpoints verified via `lark-cli schema`. Deny all other POST/PUT/PATCH/DELETE. `lark-cli api` is write-risk by default; do not infer read-only from GET vs POST. Unknown endpoint -> deny.
+3. Do **not** use `lark-cli api`; it is write-risk by default and bypasses typed read/write annotations. Use a typed read command. If none exists, degrade and report the missing capability.
 4. If the capability is unavailable, degrade and report it.

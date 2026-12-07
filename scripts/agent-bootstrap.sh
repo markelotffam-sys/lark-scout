@@ -18,9 +18,16 @@ INSTALL_COMMAND=1
 backup_file() {
   local target="$1"
   local backup
-  backup="$(mktemp "${target}.bak.$(date +%Y%m%d%H%M%S).XXXXXX")"
-  cp "$target" "$backup"
-  echo "$backup"
+  if ! backup="$(mktemp "${target}.bak.$(date +%Y%m%d%H%M%S).XXXXXX")"; then
+    echo "failed to create backup path for $target" >&2
+    return 1
+  fi
+  if ! cp "$target" "$backup"; then
+    rm -f "$backup"
+    echo "failed to copy backup for $target" >&2
+    return 1
+  fi
+  printf '%s\n' "$backup"
 }
 
 usage() {
@@ -140,7 +147,10 @@ if [ "$INSTALL_COMMAND" -eq 1 ]; then
     echo "already up to date: $TARGET"
   else
     if [ -f "$TARGET" ]; then
-      BACKUP="$(backup_file "$TARGET")"
+      if ! BACKUP="$(backup_file "$TARGET")"; then
+        echo "refusing to overwrite: backup failed" >&2
+        exit 1
+      fi
       echo "backup: $BACKUP"
     fi
     cp "$SOURCE" "$TARGET"

@@ -4,11 +4,19 @@ This file records usage-derived issues without including any real chat, person, 
 
 ## Review follow-up (2026-12-07)
 ## Neon review follow-up (2026-12-07)
+## GPT second review follow-up (2026-12-07)
+
+A follow-up review of `a3bb516` found 2 P2 items. This repository now addresses them:
+
+- Read-only allowlist vs raw API: `lark-cli api` is now disabled entirely; typed `drive metas batch_query` is the only metadata path. This removes the “Risk: write exception” contradiction.
+- Backup failure propagation: `backup_file` now checks `mktemp` and `cp`; if either fails, it returns non-zero and the caller refuses to overwrite the target.
+- The preflight comment now says it only runs read-only `auth status` / `whoami`, not login/init.
+
 
 A second external review found 1 P0, 4 P1, 5 P2, and 2 P3 items. This repository now addresses them:
 
 - P0: shell-injection and indirect-prompt-injection rules; external values validated (`oc_`/`ou_`/`om_`, Feishu domains) and safely quoted.
-- P1: `lark-cli api` endpoint whitelist; member list prefers `im +chat-members-list`, raw fallback uses `--params`; preflight propagates failures; HTML output escapes data and sets CSP.
+- P1: `lark-cli api` is disabled; typed metadata uses `drive metas batch_query`. Member list prefers `im +chat-members-list`, raw fallback uses `--params`. Preflight propagates failures; HTML output escapes data and sets CSP.
 - P2: sheets/diagnostics added to the allowlist; message examples use a 100-page budget; install scripts reject empty/self/symlink targets, use unique backups, and delegate legacy logic; README/INSTALL/AGENTS trigger names aligned; `commands/scout.md` drift fixed; template order aligned with report-format.
 - P3: `data.chats` added to envelope notes; HOME guards added; default report path `reports/`; local HTML report patterns gitignored.
 

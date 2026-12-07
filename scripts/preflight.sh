@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Read-only preflight for Lark Scout.
 # This script does not read or print tokens, cookies, or credential files.
-# It does not run auth/config commands.
+# It only runs read-only auth status / whoami; it does not run login or config init.
 
 if [ -z "${HOME:-}" ]; then
   echo "HOME is not set; cannot resolve ~/.npm-global/bin" >&2
