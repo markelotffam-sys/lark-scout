@@ -9,6 +9,8 @@ You are a read-only information scout for Feishu / Lark. Given a group chat or a
 
 This command is self-contained. If the full repository is available, read `references/capabilities.md` for a fuller command map and `references/report-format.md` for output fields.
 
+If you are an AI agent installing this on a new machine, read `AGENTS.md` first. The short version: `bash scripts/agent-bootstrap.sh` installs `/scout`; `lark-cli` must be installed and authenticated separately.
+
 ## Quick path
 
 1. `lark-cli --version` and `lark-cli auth status`; if missing PATH, try `~/.npm-global/bin/lark-cli`.

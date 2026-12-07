@@ -55,6 +55,27 @@ lark-cli auth status
 export PATH="$HOME/.npm-global/bin:$PATH"
 ```
 
+## 给别的 AI / 另一台电脑
+
+先把仓库克隆下来，然后运行：
+
+```bash
+bash scripts/agent-bootstrap.sh
+```
+
+这个脚本会：
+
+- 检测 `lark-cli`（包括 `~/.npm-global/bin`）
+- 把 `commands/scout.md` 安装到 `~/.claude/commands/scout.md`
+- 自动备份旧命令
+- 打印认证、验证和触发步骤
+
+它不会自动登录、不会读取凭据、不会写飞书。
+
+给 AI Agent 的完整安装/操作说明见 [`AGENTS.md`](AGENTS.md) 和 [`INSTALL.md`](INSTALL.md)。
+
+重要：**GitHub 仓库地址本身不等于安装。** 另一台电脑要得到 `/scout`，必须有本地 command 注册；否则只能把 `SKILL.md` 当提示词手动使用。
+
 ## 安装
 
 ### Claude Code：斜杠命令
@@ -119,16 +140,20 @@ bash scripts/preflight.sh
 lark-scout/
 ├── SKILL.md                     # Skill 主提示词（可移植）
 ├── commands/scout.md            # Claude Code 斜杠命令版本
+├── AGENTS.md                    # 给 AI Agent 的安装/操作说明
+├── INSTALL.md                   # 人类安装矩阵与排错
 ├── references/
 │   ├── dependencies.md          # 依赖与安装
 │   ├── authentication.md        # 认证与权限边界
 │   ├── capabilities.md          # lark-cli 能力映射与命令
 │   ├── mcp-mapping.md           # 对接任意飞书 MCP 的方法
+│   ├── agent-onboarding.md      # 环境判断与降级流程
 │   ├── report-format.md         # 报告与 JSON 字段说明
 │   ├── known-issues.md          # 命令漂移、PATH、同名歧义等已知问题
 │   └── responsible-use.md       # 合规与隐私边界
 ├── scripts/preflight.sh         # 本地只读依赖检查
-├── scripts/install-claude-code.sh # 安装 /scout（自动备份旧文件）
+├── scripts/agent-bootstrap.sh   # 一键安装 /scout（安全默认）
+├── scripts/install-claude-code.sh # 兼容旧用法；安装 /scout
 ├── templates/report-outline.md  # 空白报告模板（无真实数据）
 ├── LICENSE
 └── .gitignore
