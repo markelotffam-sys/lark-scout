@@ -32,3 +32,9 @@ venv/
 Thumbs.db
 .idea/
 .vscode/
+
+# Local install backups and logs
+*.bak
+*.bak.*
+*.log
+config.json

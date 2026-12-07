@@ -2,6 +2,8 @@
 
 All commands below are read-only. Verify flags with `lark-cli <command> --help`; the CLI surface evolves.
 
+**Version baseline:** validated against `lark-cli` 1.0.100. Feature minimums: `+chat-members-list` >=1.0.64, `contact +search-user --queries` >=1.0.22, `--at-chatter-ids` >=1.0.20. On older versions, check `--help` and fall back to the raw read command.
+
 ## 0. Identity and health
 
 ```bash
@@ -18,8 +20,8 @@ Do not print tokens or full scope strings in reports.
 |---|---|
 | Search by name | `lark-cli im +chat-search --query "<name>" --format json` |
 | Chat info | `lark-cli im chats get --chat-id <chat_id> --format json` |
-| Member list | `lark-cli im chat.members get --chat-id <chat_id> --page-all --format json` |
-| Member list (shortcut) | `lark-cli im +chat-members-list --chat-id <chat_id> --page-all --format json` |
+| Member list | `lark-cli im chat.members get --chat-id <chat_id> --page-all --page-limit 10 --format json` |
+| Member list (shortcut) | `lark-cli im +chat-members-list --chat-id <chat_id> --page-all --page-limit 10 --format json` |
 
 Notes:
 
@@ -31,11 +33,11 @@ Notes:
 
 | Need | Command |
 |---|---|
-| Chat history | `lark-cli im +chat-messages-list --chat-id <chat_id> --start <ISO8601> --end <ISO8601> --order desc --page-all --page-size 50 --format json` |
-| Search across chats | `lark-cli im +messages-search --query "<keyword>" --start <ISO8601> --end <ISO8601> --page-all --format json` |
-| Search by sender | `lark-cli im +messages-search --sender <open_id> --start <ISO8601> --end <ISO8601> --page-all --format json` |
+| Chat history | `lark-cli im +chat-messages-list --chat-id <chat_id> --start <ISO8601> --end <ISO8601> --order desc --page-all --page-limit 10 --page-size 50 --format json` |
+| Search across chats | `lark-cli im +messages-search --query "<keyword>" --start <ISO8601> --end <ISO8601> --page-all --page-limit 10 --format json` |
+| Search by sender | `lark-cli im +messages-search --sender <open_id> --start <ISO8601> --end <ISO8601> --page-all --page-limit 10 --format json` |
 | Fetch known message IDs | `lark-cli im +messages-mget --message-ids <om_id,...> --format json` |
-| Search by @mention | `lark-cli im +messages-search --at-chatter-ids <open_id> --start <ISO8601> --end <ISO8601> --page-all --format json` |
+| Search by @mention | `lark-cli im +messages-search --at-chatter-ids <open_id> --start <ISO8601> --end <ISO8601> --page-all --page-limit 10 --format json` |
 
 Notes:
 
@@ -69,7 +71,7 @@ Notes:
 | Outline only | `lark-cli docs +fetch --doc "<url_or_token>" --doc-format markdown --scope outline` |
 | Keyword context | `lark-cli docs +fetch --doc "<url_or_token>" --doc-format markdown --scope keyword --keyword "<term>" --context-before 2 --context-after 3` |
 | Inspect URL | `lark-cli drive +inspect --url "<url>" --format json` |
-| Document metadata | `lark-cli api POST /open-apis/drive/v1/metas/batch_query --data '{"request_docs":[{"doc_token":"<token>","doc_type":"docx"}],"with_url":true}'` |
+| Document metadata | `lark-cli drive metas batch_query --data '{"request_docs":[{"doc_token":"<token>","doc_type":"docx"}],"with_url":true}' --format json` |
 
 Notes:
 
@@ -82,16 +84,18 @@ Notes:
 
 ```bash
 lark-cli calendar +agenda
-lark-cli approval instances get --instance-id <id>
+lark-cli approval instances get --instance-code <instance_code>
 ```
 
 Only include these when the user explicitly asks or when the scouting question requires scheduling/approval context.
 
 ## 6. Pagination and limits
 
-- Use `--page-all` with a page limit to avoid runaway reads.
-- Default caps: 5,000 messages, 100 documents, 50 people.
-- If truncated, say so in the report and record the cap under `risks_and_gaps`.
+- Use `--page-all` with an explicit `--page-limit`. It is a **budget**, not a completeness guarantee.
+- Default observed caps: messages 5,000 / 100 documents / 50 people; individual page sizes are smaller (messages 50, docs 20, contact 30).
+- After pagination, check `has_more` / `page_token` / truncation flags; record actual count, time coverage, and stop reason.
+- `docs +search` paginates via `page_token` manually; `contact +search-user` has no `--page-all` — if `has_more`, narrow the query.
+- Do not use `--page-limit 0` as a universal strategy.
 - Add a small delay between pages if the API rate-limits you (`--page-delay` where supported).
 - `--page-all` may print `[page N] fetching...` to stderr. Keep it out of the JSON file (`> out.json`, not `2>&1`).
 
@@ -101,5 +105,5 @@ If a command does not exist:
 
 1. Run `lark-cli <domain> --help` to see current subcommands.
 2. Run `lark-cli schema <service.resource.method>` for parameters.
-3. Fall back to `lark-cli api GET/POST <path>` only if the endpoint is read-only and the user is authorized.
+3. Use `lark-cli api` only if no typed command exists **and** the endpoint is verified read-only. `lark-cli api` is write-risk by default; do not infer read-only from GET vs POST. Unknown endpoint -> deny.
 4. If the capability is unavailable, degrade and report it.

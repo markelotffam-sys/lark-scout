@@ -21,7 +21,13 @@ The status output may include a scope string, user name, and token expiry. Do no
 
 If authentication is missing:
 
+- **Stop data collection** and report `user identity: not ready`.
+- **Do not run** `lark-cli config init --new` or `lark-cli auth login` on the user's behalf.
+- **Do not read** config files or ask the user to paste credentials.
+- These commands are for the user to run **manually** in their own terminal:
+
 ```bash
+# user-run only
 lark-cli config init --new
 lark-cli auth login
 ```

@@ -9,6 +9,14 @@ COMMAND_DIR="${CLAUDE_COMMAND_DIR:-$HOME/.claude/commands}"
 INSTALL_LARK=0
 INSTALL_COMMAND=1
 
+backup_file() {
+  local target="$1"
+  local backup
+  backup="$(mktemp "${target}.bak.$(date +%Y%m%d%H%M%S).XXXXXX")"
+  cp "$target" "$backup"
+  echo "$backup"
+}
+
 usage() {
   cat <<'EOF'
 Usage: bash scripts/agent-bootstrap.sh [options]
@@ -83,13 +91,16 @@ fi
 # 2. Install /scout command
 if [ "$INSTALL_COMMAND" -eq 1 ]; then
   mkdir -p "$COMMAND_DIR"
-  if [ -f "$COMMAND_DIR/scout.md" ]; then
-    BACKUP="$COMMAND_DIR/scout.md.bak.$(date +%Y%m%d%H%M%S)"
-    cp "$COMMAND_DIR/scout.md" "$BACKUP"
-    echo "backup: $BACKUP"
+  if [ -f "$COMMAND_DIR/scout.md" ] && cmp -s "$COMMAND_DIR/scout.md" "$ROOT/commands/scout.md"; then
+    echo "already up to date: $COMMAND_DIR/scout.md"
+  else
+    if [ -f "$COMMAND_DIR/scout.md" ]; then
+      BACKUP="$(backup_file "$COMMAND_DIR/scout.md")"
+      echo "backup: $BACKUP"
+    fi
+    cp "$ROOT/commands/scout.md" "$COMMAND_DIR/scout.md"
+    echo "installed: $COMMAND_DIR/scout.md"
   fi
-  cp "$ROOT/commands/scout.md" "$COMMAND_DIR/scout.md"
-  echo "installed: $COMMAND_DIR/scout.md"
   echo "trigger: /scout"
 else
   echo "command install: skipped"

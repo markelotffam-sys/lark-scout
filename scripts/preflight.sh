@@ -3,32 +3,41 @@ set -euo pipefail
 
 # Read-only preflight for Lark Scout.
 # This script does not read or print tokens, cookies, or credential files.
+# It does not run auth/config commands.
 
-LARK_CLI=""
+LARK_CLI="${LARK_CLI_BIN:-}"
 
-if command -v lark-cli >/dev/null 2>&1; then
-  LARK_CLI="lark-cli"
-elif [ -x "$HOME/.npm-global/bin/lark-cli" ]; then
-  LARK_CLI="$HOME/.npm-global/bin/lark-cli"
+if [ -z "$LARK_CLI" ]; then
+  if command -v lark-cli >/dev/null 2>&1; then
+    LARK_CLI="lark-cli"
+  elif [ -x "$HOME/.npm-global/bin/lark-cli" ]; then
+    LARK_CLI="$HOME/.npm-global/bin/lark-cli"
+  fi
 fi
 
 if [ -z "$LARK_CLI" ]; then
   echo "lark-cli: not found"
   echo "Install: npx @larksuite/cli@latest install"
-  echo "Then:    lark-cli config init --new && lark-cli auth login"
+  echo "Auth:    the user runs 'lark-cli config init --new' and 'lark-cli auth login' manually"
   exit 1
 fi
 
-echo "lark-cli: $("$LARK_CLI" --version)"
+if ! VERSION="$("$LARK_CLI" --version 2>/dev/null)"; then
+  echo "lark-cli: found but not runnable at $LARK_CLI"
+  exit 1
+fi
+echo "lark-cli: $VERSION"
 
-if "$LARK_CLI" auth status >/dev/null 2>&1; then
-  echo "auth command: available"
-  echo "identity: run 'lark-cli auth status' locally; do not paste the full output into a report"
+AUTH_OK=0
+if "$LARK_CLI" auth status >/dev/null 2>&1 && "$LARK_CLI" whoami >/dev/null 2>&1; then
+  AUTH_OK=1
+  echo "auth: ready (identity verified by whoami; do not print the full status)"
 else
-  echo "auth command: unavailable or not authenticated"
-  echo "Next: lark-cli config init --new && lark-cli auth login"
+  echo "auth: NOT ready"
+  echo "  stop data collection; the user should run auth commands manually"
 fi
 
+CORE_FAIL=0
 check_cmd() {
   local label="$1"
   shift
@@ -36,6 +45,7 @@ check_cmd() {
     echo "ok: $label"
   else
     echo "missing: $label (check '$LARK_CLI --help' for the current command name)"
+    CORE_FAIL=$((CORE_FAIL + 1))
   fi
 }
 
@@ -55,3 +65,11 @@ Read-only reminder:
   - Do not print tokens, cookies, App IDs, or full auth status in reports.
   - Platform-side audit logs may still exist; do not claim invisibility.
 EOF
+
+if [ "$AUTH_OK" -eq 1 ] && [ "$CORE_FAIL" -eq 0 ]; then
+  echo "preflight: READY (command presence + identity only; scope/resource permissions not verified)"
+  exit 0
+fi
+
+echo "preflight: NOT READY"
+exit 1

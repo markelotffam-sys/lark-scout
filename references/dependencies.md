@@ -10,7 +10,7 @@ This skill is prompt-only. It bundles no SDK, no runtime, no credentials, and no
   ```bash
   npx @larksuite/cli@latest install
   ```
-- Initialize and authenticate:
+- Initialize and authenticate (**user-run only**; agents must not run these automatically):
   ```bash
   lark-cli config init --new
   lark-cli auth login
@@ -20,7 +20,7 @@ This skill is prompt-only. It bundles no SDK, no runtime, no credentials, and no
   ```bash
   export PATH="$HOME/.npm-global/bin:$PATH"
   ```
-- The reference implementation was validated against `lark-cli` 1.0.x. Command names and flags can change; always check:
+- The reference implementation was validated against `lark-cli` 1.0.100. Feature minimums: `+chat-members-list` >=1.0.64, `contact +search-user --queries` >=1.0.22, `--at-chatter-ids` >=1.0.20. Command names and flags can change; always check:
   ```bash
   lark-cli <domain> --help
   lark-cli schema <service.resource.method>

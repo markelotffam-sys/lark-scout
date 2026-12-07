@@ -2,6 +2,22 @@
 
 This file records usage-derived issues without including any real chat, person, or credential data.
 
+## Review follow-up (2026-12-07)
+
+An external review of commit `736d61b` found 1 P1 and 9 P2 items. This repository now addresses them:
+
+- P1: untrusted-content instruction isolation in `SKILL.md`, `commands/scout.md`, `AGENTS.md`, and `references/responsible-use.md`.
+- Approval example uses `--instance-code`.
+- Metadata example uses typed `lark-cli drive metas batch_query` (Risk: read).
+- Version baseline documented (`1.0.100`, with feature minimums).
+- Pagination examples include explicit `--page-limit`; budget/truncation semantics documented.
+- Auth guidance is user-run only; agents stop when not authenticated.
+- `scripts/preflight.sh` propagates auth/core-command failures via exit code.
+- Skill install uses `scripts/install-skill.sh` and copies directory contents, avoiding nested `references/references`.
+- README skill path documents `/lark-scout` and separates it from `/scout`.
+- Backup names use `mktemp`; identical installs are skipped.
+- `.gitignore` covers `*.bak`, `*.bak.*`, `*.log`, and `config.json`.
+
 ## 1. Command drift between the prompt and `lark-cli`
 
 **Symptom:** the agent tries command names that no longer exist, then spends several turns on `--help`.
@@ -92,8 +108,8 @@ lark-cli sheets +cells-search --spreadsheet-token <token> --sheet-name "<name>" 
 `drive +inspect` returns type/token/title but not always the owner. For owner / last editor / timestamps, use the metadata endpoint:
 
 ```bash
-lark-cli api POST /open-apis/drive/v1/metas/batch_query \
-  --data '{"request_docs":[{"doc_token":"<token>","doc_type":"docx"}],"with_url":true}'
+lark-cli drive metas batch_query \
+  --data '{"request_docs":[{"doc_token":"<token>","doc_type":"docx"}],"with_url":true}' --format json
 ```
 
 ## 8. Message search coverage
@@ -133,23 +149,23 @@ Typical maxima observed:
 
 `--page-all` has a default page limit; set it explicitly when you need more. Do not assume “page-all = unlimited”.
 
-## 11. Read-only vs write contradiction (fixed in this repo)
+## 12. Read-only vs write contradiction (fixed in this repo)
 
 Older prompts said “read-only” but then offered to create a Feishu document. That is a write. This repo keeps output local (Markdown / JSON / optional HTML) and treats any Feishu write as a separate, explicit workflow.
 
-## 12. “No access logs” overclaim (fixed in this repo)
+## 13. “No access logs” overclaim (fixed in this repo)
 
 Read APIs generally do not send notifications, but platform-side audit logs may still exist. This repo says “low interference”, not “invisible”.
 
-## 13. MCP config scanning (fixed in this repo)
+## 14. MCP config scanning (fixed in this repo)
 
 Older prompts told the agent to read MCP config files such as `settings.json`, `mcp.json`, or `~/.config`. Those files can contain environment secrets. This repo uses the runtime tool list instead and explicitly says not to dump config contents.
 
-## 14. Over-asking (fixed in this repo)
+## 15. Over-asking (fixed in this repo)
 
 Older prompts asked five questions on every run. This repo asks only for missing information and uses sensible defaults.
 
-## 15. Privacy of historical reports
+## 16. Privacy of historical reports
 
 Older reports sometimes included raw emails, `open_id`s, `chat_id`s, and personal details. This repo:
 
@@ -157,7 +173,7 @@ Older reports sometimes included raw emails, `open_id`s, `chat_id`s, and persona
 - separates facts, inference, and unknowns
 - advises keeping reports local and out of Git
 
-## 16. Recommended test checklist
+## 17. Recommended test checklist
 
 Before publishing a change:
 

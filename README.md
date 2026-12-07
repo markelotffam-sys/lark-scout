@@ -44,6 +44,7 @@
 
 ```bash
 npx @larksuite/cli@latest install
+# 以下三条由用户本人在终端手动执行；agent 不应自动运行
 lark-cli config init --new
 lark-cli auth login
 lark-cli auth status
@@ -97,10 +98,18 @@ cp lark-scout/commands/scout.md ~/.claude/commands/scout.md
 ### Claude Code：Skill
 
 ```bash
-mkdir -p ~/.claude/skills/lark-scout
+bash lark-scout/scripts/install-skill.sh
+```
+
+触发方式是 **`/lark-scout`**（skill 名称），不是 `/scout`。如果你要 `/scout`，用上面的 command 安装。
+
+手动安装时也要复制目录内容，避免重复安装形成 `references/references`：
+
+```bash
+mkdir -p ~/.claude/skills/lark-scout/references ~/.claude/skills/lark-scout/templates
 cp lark-scout/SKILL.md ~/.claude/skills/lark-scout/SKILL.md
-cp -R lark-scout/references ~/.claude/skills/lark-scout/references
-cp -R lark-scout/templates ~/.claude/skills/lark-scout/templates
+cp -R lark-scout/references/. ~/.claude/skills/lark-scout/references/
+cp -R lark-scout/templates/. ~/.claude/skills/lark-scout/templates/
 ```
 
 ### 其他工具
@@ -112,9 +121,18 @@ cp -R lark-scout/templates ~/.claude/skills/lark-scout/templates
 
 ## 使用
 
+Claude Code command 安装（`/scout`）：
+
 ```text
 /scout 调研群 <群名或 chat_id>，最近 30 天，包含文档
 /scout 调研 <姓名或 open_id>，最近 90 天，不需要日程
+```
+
+Claude Code skill 安装（`/lark-scout`）：
+
+```text
+/lark-scout 调研群 <群名或 chat_id>，最近 30 天，包含文档
+/lark-scout 调研 <姓名或 open_id>，最近 90 天，不需要日程
 ```
 
 首次使用建议先运行：
@@ -154,6 +172,7 @@ lark-scout/
 ├── scripts/preflight.sh         # 本地只读依赖检查
 ├── scripts/agent-bootstrap.sh   # 一键安装 /scout（安全默认）
 ├── scripts/install-claude-code.sh # 兼容旧用法；安装 /scout
+├── scripts/install-skill.sh     # 安装 skill（触发 /lark-scout）
 ├── templates/report-outline.md  # 空白报告模板（无真实数据）
 ├── LICENSE
 └── .gitignore

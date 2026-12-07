@@ -16,12 +16,22 @@ fi
 
 mkdir -p "$TARGET_DIR"
 
-if [ -f "$TARGET" ]; then
-  BACKUP="$TARGET.bak.$(date +%Y%m%d%H%M%S)"
-  cp "$TARGET" "$BACKUP"
-  echo "backup: $BACKUP"
-fi
+backup_file() {
+  local target="$1"
+  local backup
+  backup="$(mktemp "${target}.bak.$(date +%Y%m%d%H%M%S).XXXXXX")"
+  cp "$target" "$backup"
+  echo "$backup"
+}
 
-cp "$SOURCE" "$TARGET"
-echo "installed: $TARGET"
+if [ -f "$TARGET" ] && cmp -s "$TARGET" "$SOURCE"; then
+  echo "already up to date: $TARGET"
+else
+  if [ -f "$TARGET" ]; then
+    BACKUP="$(backup_file "$TARGET")"
+    echo "backup: $BACKUP"
+  fi
+  cp "$SOURCE" "$TARGET"
+  echo "installed: $TARGET"
+fi
 echo "trigger: /scout"

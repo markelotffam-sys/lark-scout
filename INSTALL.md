@@ -10,9 +10,10 @@ cd lark-scout
 bash scripts/agent-bootstrap.sh
 ```
 
-Then:
+Then the **user** runs the interactive auth steps:
 
 ```bash
+# user-run only; agents must not run these automatically
 lark-cli config init --new
 lark-cli auth login
 bash scripts/preflight.sh
