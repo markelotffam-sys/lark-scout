@@ -68,6 +68,7 @@ Notes:
 | Need | Command |
 |---|---|
 | Search docs / wiki / sheets | `lark-cli docs +search --query '<keyword>' --page-size 20 --format json` |
+| Flat drive search | `lark-cli drive +search --query '<keyword>' --format json` (read-only) |
 | Fetch document | `lark-cli docs +fetch --doc '<url_or_token>' --doc-format markdown --scope full` |
 | Outline only | `lark-cli docs +fetch --doc '<url_or_token>' --doc-format markdown --scope outline` |
 | Keyword context | `lark-cli docs +fetch --doc '<url_or_token>' --doc-format markdown --scope keyword --keyword '<term>' --context-before 2 --context-after 3` |

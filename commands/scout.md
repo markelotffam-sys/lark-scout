@@ -121,7 +121,7 @@ If multiple matches, show name / department / email / `open_id` and ask the user
 Prior-role quick pass:
 
 ```bash
-lark-cli docs +search --query "" \
+lark-cli docs +search --query '' \
   --filter '{"creator_ids":["<open_id>"]}' --format json
 lark-cli im +chat-search --member-ids '<open_id>' --sort update_time --format json
 lark-cli docs +search --query '<name>' --page-size 20 --format json
@@ -165,7 +165,7 @@ Use only:
 - `im +chat-messages-list`, `im +messages-search`, `im +messages-mget`
 - `contact +search-user`, `contact +get-user`
 - `docs +search`, `docs +fetch`
-- `drive +inspect`, `drive metas batch_query`
+- `drive +inspect`, `drive +search`, `drive metas batch_query`
 - `sheets +cells-get`, `sheets +cells-search` (verify current names with `lark-cli sheets --help`)
 - read-only diagnostics: `--version`, `auth status`, `whoami`, `schema`, `--help`
 - read-only `wiki` / `calendar` / `approval` commands

@@ -150,6 +150,8 @@ if [ "$INSTALL_COMMAND" -eq 1 ]; then
   COMMAND_DIR_REAL="$(cd "$COMMAND_DIR" && pwd -P)"
   TARGET="$COMMAND_DIR/scout.md"
 
+  # Directory-level symlinks (e.g. a dotfiles-managed commands dir) are allowed.
+  # Only the target file symlink is rejected, plus self-copy into the repo.
   if [ "$COMMAND_DIR_REAL" = "$ROOT_COMMANDS_REAL" ]; then
     echo "refuse to install into the repository's own commands/ directory" >&2
     exit 2

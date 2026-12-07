@@ -30,10 +30,13 @@ echo "lark-cli: $VERSION"
 
 AUTH_OK=0
 AUTH_JSON="$("$LARK_CLI" whoami 2>/dev/null || true)"
+# tokenStatus may be ready, valid, or needs_refresh; the CLI refreshes on demand.
+# Treat only explicit expired/invalid/revoked states as not ready.
 if printf '%s' "$AUTH_JSON" | grep -q '"identity"[[:space:]]*:[[:space:]]*"user"' &&
-   printf '%s' "$AUTH_JSON" | grep -q '"tokenStatus"[[:space:]]*:[[:space:]]*"ready"'; then
+   printf '%s' "$AUTH_JSON" | grep -q '"available"[[:space:]]*:[[:space:]]*true' &&
+   ! printf '%s' "$AUTH_JSON" | grep -Eq '"tokenStatus"[[:space:]]*:[[:space:]]*"(expired|invalid|revoked)"'; then
   AUTH_OK=1
-  echo "auth: ready (user identity + ready token; full status not printed)"
+  echo "auth: ready (user identity + available token; full status not printed)"
 else
   echo "auth: NOT ready (or not a user identity)"
   echo "  stop data collection; prefer a read-only MCP if available, otherwise ask the user to log in"

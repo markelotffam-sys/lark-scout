@@ -113,8 +113,8 @@ bash scripts/preflight.sh
 Expected:
 
 - `lark-cli` version printed
-- auth command available
-- `im +chat-search`, `im +chat-messages-list`, `im +chat-members-list`, `contact +search-user`, `docs +search`, `docs +fetch`, `drive +inspect` all `ok`
+- auth: `whoami` returns `identity=user` and `available=true`; `tokenStatus` may be `ready`, `valid`, or `needs_refresh`
+- 9 read commands `ok`: `im +chat-search`, `im +chat-messages-list`, `im +chat-members-list`, `im chats get`, `contact +search-user`, `docs +search`, `docs +fetch`, `drive +inspect`, `drive metas batch_query`
 
 If a command is missing, run that domain's `--help` once and adapt. Do not loop over `--help` for every command.
 

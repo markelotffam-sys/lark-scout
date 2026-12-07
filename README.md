@@ -86,7 +86,7 @@ git clone <this-repo> lark-scout
 bash lark-scout/scripts/agent-bootstrap.sh
 ```
 
-脚本会自动备份旧的 `scout.md`，然后安装新版本；触发方式仍然是 `/scout`。
+脚本会自动备份旧的 `scout.md`，然后安装新版本；触发方式仍然是 `/scout`。允许 `~/.claude/commands` 目录本身是 dotfiles 管理的软链，但会拒绝目标 `scout.md` 本身是软链。
 
 也可以手动复制：
 
@@ -141,7 +141,7 @@ Claude Code skill 安装（`/lark-scout`）：
 bash scripts/preflight.sh
 ```
 
-它会检查 `lark-cli`、认证命令和关键只读命令是否可用，不会读取或打印任何令牌。
+它会检查 `lark-cli`、用户身份（`whoami` 的 `identity=user` + `available=true`）和 9 个关键只读命令，不会读取或打印任何令牌。
 
 ## 工作方式
 

@@ -18,6 +18,10 @@ Follow-up review: 2 P2. Addressed: raw API disabled entirely; `backup_file` chec
 
 Latest review: 4 P1 + 6 P2 + 4 P3. Addressed: backup failure propagation; `install-skill.sh` rejects directory and per-file symlinks; shell validation uses anchored ID/token regexes, Feishu domain allowlist, leading-`-` rejection, and single-quoted examples; raw API remains disabled; unauthenticated MCP fallback unified; self-copy checks use `pwd -P`; YAML `argument-hint` quoted; preflight parses `whoami` identity/tokenStatus and checks more commands; HTML CSP adds `base-uri`/`form-action` and drops the `textContent` claim; doc drift fixed; known-issues reordered; HOME checks moved after `--help`; skill install/uninstall documented; `--install-lark-cli` uses `npx -y` and continues on failure; blanket `--yes` ban.
 
+## Review follow-up — 970e300 (2026-12-07)
+
+Final GPT review: 1 P2 (messages-search page budget). Addressed: every `im +messages-search` example now uses `--page-limit 40 --page-size 50`; `im +chat-messages-list` keeps the legal 100-page budget. Pagination notes distinguish the two.
+
 ## 1. Command drift between the prompt and `lark-cli`
 
 **Symptom:** the agent tries command names that no longer exist, then spends several turns on `--help`.
@@ -144,11 +148,12 @@ Different commands return different envelopes:
 
 Typical maxima observed:
 
-- `im +chat-messages-list`: page size 50
-- `docs +search`: page size 20
-- `contact +search-user`: page size 30
+- `im +chat-messages-list`: page size 50; `--page-limit 100` is allowed (≈ 5,000 messages).
+- `im +messages-search`: page size 50; **hard max 40 pages** (≈ 2,000 messages per query). Use 40, not 100.
+- `docs +search`: page size 20; page-token loop.
+- `contact +search-user`: page size 30; no auto-pagination.
 
-`--page-all` has a default page limit; set it explicitly when you need more. Do not assume “page-all = unlimited”.
+`--page-all` has a default page limit; set it explicitly when you need more. Check `has_more` / `page_token` / truncation and record the actual count, time coverage, and stop reason. Do not assume “page-all = unlimited”.
 
 ## 12. Read-only vs write contradiction (fixed in this repo)
 

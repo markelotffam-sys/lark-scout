@@ -168,7 +168,7 @@ Use several independent signals; do not rely on a single name match.
 
 1. **Documents created by the person** (advanced; verify the filter works in your CLI version):
    ```bash
-   lark-cli docs +search --query "" \
+   lark-cli docs +search --query '' \
      --filter '{"creator_ids":["<open_id>"]}' --format json
    ```
 2. **Documents that mention the person**: search the name, then verify the mention's `cite` user-id or context; exclude namesakes.
@@ -208,7 +208,7 @@ lark-cli im +chat-search --query '<name>' --format json
 lark-cli im chats get --chat-id '<chat_id>' --format json
 # preferred member list (shortcut)
 lark-cli im +chat-members-list --chat-id '<chat_id>' --page-all --page-limit 10 --format json
-# fallback if the raw API rejects shortcut flags
+# typed resource fallback for older builds without +chat-members-list
 lark-cli im chat.members get --params '{"chat_id":"<chat_id>","member_id_type":"open_id","page_size":100}' --format json
 
 # Messages
@@ -247,7 +247,7 @@ lark-cli approval instances get --instance-code '<instance_code>'
 Advanced: `docs +search` may support a filter for documents created by a user:
 
 ```bash
-lark-cli docs +search --query "" \
+lark-cli docs +search --query '' \
   --filter '{"creator_ids":["<open_id>"]}' --format json
 ```
 
@@ -261,7 +261,7 @@ Use only commands in these families:
 - `im +chat-messages-list`, `im +messages-search`, `im +messages-mget`
 - `contact +search-user`, `contact +get-user`
 - `docs +search`, `docs +fetch`
-- `drive +inspect`, `drive metas batch_query`
+- `drive +inspect`, `drive +search`, `drive metas batch_query`
 - `sheets +cells-get`, `sheets +cells-search` (verify current names with `lark-cli sheets --help`)
 - read-only diagnostics: `--version`, `auth status`, `whoami`, `schema`, `--help`
 - `wiki` read commands, `calendar` read commands, `approval` read commands

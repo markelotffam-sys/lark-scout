@@ -64,14 +64,19 @@ bash scripts/preflight.sh
 Expected checks:
 
 ```text
+auth: ready (user identity + available token; full status not printed)
 ok: im +chat-search
 ok: im +chat-messages-list
 ok: im +chat-members-list
+ok: im chats get
 ok: contact +search-user
 ok: docs +search
 ok: docs +fetch
 ok: drive +inspect
+ok: drive metas batch_query
 ```
+
+`tokenStatus` may be `ready`, `valid`, or `needs_refresh`; the CLI refreshes on demand. Explicit `expired` / `invalid` / `revoked` states are treated as not ready.
 
 ## Why a GitHub URL alone is not enough
 

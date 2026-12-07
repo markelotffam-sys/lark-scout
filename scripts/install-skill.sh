@@ -10,6 +10,32 @@ ROOT_REAL="$(cd "$ROOT" && pwd -P)"
 SOURCE_SKILL="$ROOT/SKILL.md"
 SKILL_DIR="${CLAUDE_SKILL_DIR:-}"
 
+usage() {
+  cat <<'USAGE'
+Usage: bash scripts/install-skill.sh
+
+Installs SKILL.md, references/, and templates/ into:
+  ${CLAUDE_SKILL_DIR:-$HOME/.claude/skills/lark-scout}
+Trigger: /lark-scout
+
+This script does not authenticate, read credential files, or write to Feishu.
+USAGE
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "unknown option: $1" >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+done
+
 if [ -z "$SKILL_DIR" ]; then
   if [ -z "${HOME:-}" ]; then
     echo "HOME is not set; pass CLAUDE_SKILL_DIR explicitly" >&2
@@ -18,8 +44,14 @@ if [ -z "$SKILL_DIR" ]; then
   SKILL_DIR="$HOME/.claude/skills/lark-scout"
 fi
 
+# Strip trailing slashes so [ -L ] checks the symlink itself, not its target.
+while [ "$SKILL_DIR" != "/" ] && [ "${SKILL_DIR%/}" != "$SKILL_DIR" ]; do
+  SKILL_DIR="${SKILL_DIR%/}"
+done
+
 case "$SKILL_DIR" in
   -*) echo "CLAUDE_SKILL_DIR must not start with '-'" >&2; exit 2 ;;
+  /) echo "refuse to install into the filesystem root" >&2; exit 2 ;;
 esac
 if [ ! -f "$SOURCE_SKILL" ]; then
   echo "source not found: $SOURCE_SKILL" >&2
